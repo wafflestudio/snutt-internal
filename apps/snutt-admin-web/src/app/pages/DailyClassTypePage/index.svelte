@@ -5,9 +5,9 @@
   import ConfirmRequiredButton from '../../components/ConfirmRequiredButton.svelte';
   import { getServiceContext } from '../../contexts/ServiceContext';
   import Button from '../../design-system/Button.svelte';
-  import Paper from '../../design-system/Paper.svelte';
-  import Typography from '../../design-system/Typography.svelte';
-  // import type { DailyClassType } from '../../../entities/Diary';
+  import DataTable from '../../design-system/DataTable.svelte';
+  import PageHeader from '../../design-system/PageHeader.svelte';
+  import StatusCell from '../../design-system/StatusCell.svelte';
   import CreateDailyClassTypePopup from './CreateDailyClassTypePopup/index.svelte';
 
   export let token: Token;
@@ -28,64 +28,125 @@
   const onClickDelete = async (name: string) => {
     try {
       await diaryService.deleteDailyClassType(name, token);
-      queryClient.invalidateQueries({ queryKey: ['PopupService'] });
+      queryClient.invalidateQueries({ queryKey: ['diaryService'] });
     } catch (err) {}
   };
+
+  $: types = $dailyClassTypesQuery.data ?? [];
+  $: activeCount = types.filter((t) => t.active).length;
 </script>
 
-<div>
-  <header class="header">
-    <Typography variant="subtitle">현재 질문 목록</Typography>
-    <Button on:click={() => (isCreateQuestionOpen = true)}>추가하기</Button>
-  </header>
-  <section class="dailyClassTypes">
-    {#if $dailyClassTypesQuery.data}
-      {#each $dailyClassTypesQuery.data as dailyClassType}
-        <Paper class="dailyClassType">
-          <Typography variant="body">id: {dailyClassType.id}</Typography>
-          <Typography variant="body">name: {dailyClassType.name}</Typography>
-          <Typography variant="body">active: {dailyClassType.active}</Typography>
+<div class="page">
+  <PageHeader title="Daily Class Type" description="강의일기장 질문의 대상으로 지정하는 수업 유형입니다.">
+    <svelte:fragment slot="actions">
+      <Button on:click={() => (isCreateQuestionOpen = true)}>유형 추가</Button>
+    </svelte:fragment>
+  </PageHeader>
+
+  <div class="board-meta">
+    {#if $dailyClassTypesQuery.isSuccess}
+      <span class="count">{types.length}개 유형</span>
+      <span class="legend"
+        >활성 {activeCount} · 비활성 {types.length - activeCount} · 제거는 활성 유형만 가능합니다</span
+      >
+    {/if}
+  </div>
+
+  <DataTable
+    caption="Daily Class Type 목록"
+    columns={4}
+    loading={$dailyClassTypesQuery.isLoading}
+    error={$dailyClassTypesQuery.error}
+    onRetry={() => $dailyClassTypesQuery.refetch()}
+    empty={$dailyClassTypesQuery.isSuccess && types.length === 0}
+    emptyTitle="등록된 수업 유형이 없습니다"
+    emptyDescription="‘유형 추가’로 만들면 강의일기장 질문의 대상으로 고를 수 있습니다."
+  >
+    <svelte:fragment slot="head">
+      <th scope="col" class="col-status">상태</th>
+      <th scope="col">이름</th>
+      <th scope="col">ID</th>
+      <th scope="col" class="actions">작업</th>
+    </svelte:fragment>
+    {#each types as dailyClassType (dailyClassType.id)}
+      <tr class:is-muted={!dailyClassType.active}>
+        <td>
+          {#if dailyClassType.active}
+            <StatusCell variant="ok">활성</StatusCell>
+          {:else}
+            <StatusCell variant="mute">비활성</StatusCell>
+          {/if}
+        </td>
+        <td class="name" class:inactive={!dailyClassType.active}>{dailyClassType.name}</td>
+        <td class="id">{dailyClassType.id}</td>
+        <td class="actions">
           {#if dailyClassType.active == true}
             <ConfirmRequiredButton
-              confirmTitle={`${dailyClassType.name} 제거`}
-              confirmMessage="이 작업은 되돌릴 수 없습니다."
+              size="sm"
               variant="danger"
+              confirmTitle="이 수업 유형을 제거할까요?"
+              confirmMessage="이 작업은 되돌릴 수 없습니다."
+              confirmLabel="유형 제거"
               onConfirm={() => onClickDelete(dailyClassType.name)}
             >
-              제거하기
+              제거
+              <dl slot="summary" class="target">
+                <dt>이름</dt>
+                <dd>{dailyClassType.name}</dd>
+                <dt>ID</dt>
+                <dd class="mono">{dailyClassType.id}</dd>
+              </dl>
             </ConfirmRequiredButton>
           {/if}
-        </Paper>
-      {/each}
-    {/if}
-  </section>
+        </td>
+      </tr>
+    {/each}
+  </DataTable>
+
   {#if isCreateQuestionOpen}
     <CreateDailyClassTypePopup {token} onClose={() => (isCreateQuestionOpen = false)} />
   {/if}
 </div>
 
 <style>
-  header.header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+  .col-status {
+    width: 120px;
   }
 
-  section.dailyClassTypes {
-    margin-top: 20px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 20px;
+  td.name {
+    font-size: var(--text-lg);
+    font-weight: var(--weight-semibold);
   }
 
-  :global(.dailyClassType) {
-    min-width: 400px;
-    width: 40%;
-    display: flex;
-    flex-direction: column;
-    /* white-space: ; */
-    /* align-items: center; */
-    gap: 4px;
-    white-space: pre-wrap;
+  td.name.inactive {
+    color: var(--color-text-muted);
+    font-weight: var(--weight-medium);
+  }
+
+  .target {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-1) var(--space-3);
+    margin: 0;
+  }
+
+  dt {
+    font-size: var(--text-2xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--color-text-dim);
+    line-height: 1.9;
+  }
+
+  dd {
+    margin: 0;
+    min-width: 0;
+    word-break: break-all;
+  }
+
+  dd.mono {
+    font-size: var(--text-xs);
+    line-height: 1.9;
   }
 </style>

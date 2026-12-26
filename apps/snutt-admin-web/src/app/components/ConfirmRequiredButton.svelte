@@ -1,14 +1,20 @@
 <script lang="ts">
-  import { getEnvironmentContext } from '../contexts/EnvironmentContext';
   import Button from '../design-system/Button.svelte';
   import ConfirmPopup from './ConfirmPopup.svelte';
 
+  /**
+   * Button that opens ConfirmPopup before running onConfirm.
+   * confirmTitle, confirmMessage, onConfirm, skipConfirm
+   * confirmLabel (popup confirm button text, default '확인')
+   * Button props (variant, size, loading, disabled, class, …) are forwarded. variant="danger" → danger popup.
+   * Slot "summary": what will happen, shown inside the popup.
+   */
   export let confirmTitle: string;
   export let confirmMessage: string;
   export let onConfirm: () => void;
   export let skipConfirm: boolean = false;
-
-  const { APP_ENV } = getEnvironmentContext();
+  export let confirmLabel = '확인';
+  export let variant: 'primary' | 'third' | 'secondary' | 'danger' | 'danger-solid' | 'ghost' = 'primary';
 
   let isOpen = false;
 
@@ -22,7 +28,7 @@
   };
 </script>
 
-<Button on:click={skipConfirm ? onClickConfirm : onClickButton} type="button" {...$$restProps}>
+<Button {...$$restProps} {variant} type="button" on:click={skipConfirm ? onClickConfirm : onClickButton}>
   <slot />
 </Button>
 
@@ -31,5 +37,9 @@
   description={confirmMessage}
   onConfirm={onClickConfirm}
   bind:isOpen
-  type={APP_ENV === 'prod' ? 'complex' : 'basic'}
-/>
+  {confirmLabel}
+  summary={!!$$slots.summary}
+  tone={variant === 'danger' || variant === 'danger-solid' ? 'danger' : 'default'}
+>
+  <slot name="summary" />
+</ConfirmPopup>

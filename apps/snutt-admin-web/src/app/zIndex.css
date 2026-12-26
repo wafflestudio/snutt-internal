@@ -1,3 +1,6 @@
 :root {
+  --z-index-sticky: 10;
+  --z-index-nav: 20;
   --z-index-popup: 100;
+  --z-index-toast: 200;
 }

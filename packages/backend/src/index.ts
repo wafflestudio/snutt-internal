@@ -2,6 +2,17 @@ export type SnuttBackend = ReturnType<typeof implSnuttBackend>;
 
 type Method = 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
 
+type AdminConfigV2 = {
+  id: number;
+  name: string;
+  osType: 'ios' | 'android' | 'web' | 'unknown';
+  value: unknown;
+  minVersion: string | null;
+  maxVersion: string | null;
+  createdAt: number;
+  updatedAt: number;
+};
+
 export const implSnuttBackend = ({ baseUrl, apiKey }: { baseUrl: string; apiKey: string }) => {
   const getHeaders = ({ token, method }: { token?: string; method: Method }): Record<string, string> => {
     const apiKeyHeader = { 'x-access-apikey': apiKey };
@@ -34,7 +45,9 @@ export const implSnuttBackend = ({ baseUrl, apiKey }: { baseUrl: string; apiKey:
       throw await response.json();
     }
 
-    return response.json() as R;
+    // some v2 endpoints answer 200 with an empty body
+    const text = await response.text();
+    return (text ? JSON.parse(text) : undefined) as R;
   };
 
   return {
@@ -72,16 +85,18 @@ export const implSnuttBackend = ({ baseUrl, apiKey }: { baseUrl: string; apiKey:
         '/v1/configs': ({ headers }: { headers: Record<string, string> }) =>
           httpCall<Record<string, Record<string, unknown>>>({ method: 'GET', path: '/v1/configs', headers }),
 
-        // https://snu4t-api-dev.wafflestudio.com/webjars/swagger-ui/index.html#/default/getConfigs
-        '/v1/admin/configs/{name}': ({ path: { name }, token }: { path: { name: string }; token: string }) =>
-          httpCall<
-            {
-              id: string;
-              data: Record<string, unknown>;
-              minVersion: { ios: string; android: string } | null;
-              maxVersion: { ios: string; android: string } | null;
-            }[]
-          >({ method: 'GET', path: `/v1/admin/configs/${name}`, token }),
+        '/v2/admin/configs/{name}': ({
+          path: { name },
+          accessToken,
+        }: {
+          path: { name: string };
+          accessToken: string;
+        }) =>
+          httpCall<AdminConfigV2[]>({
+            method: 'GET',
+            path: `/v2/admin/configs/${encodeURIComponent(name)}`,
+            headers: { Authorization: `Bearer ${accessToken}` },
+          }),
 
         '/v1/admin/diary/questions': ({ token }: { token: string }) =>
           httpCall<
@@ -153,6 +168,14 @@ export const implSnuttBackend = ({ baseUrl, apiKey }: { baseUrl: string; apiKey:
       },
 
       post: {
+        // v1 로그인 토큰을 v2 access token 으로 교환
+        '/v2/auth/token/exchange': ({ body }: { body: { legacyToken: string } }) =>
+          httpCall<{ userId: number; accessToken: string; refreshToken: string }>({
+            method: 'POST',
+            path: '/v2/auth/token/exchange',
+            body,
+          }),
+
         // https://snu4t-api-dev.wafflestudio.com/webjars/swagger-ui/index.html#/default/loginLocal
         '/v1/auth/login_local': ({ body }: { body: { id: string; password: string } }) =>
           httpCall<{ user_id: string; token: string; message: string }>({
@@ -224,15 +247,37 @@ export const implSnuttBackend = ({ baseUrl, apiKey }: { baseUrl: string; apiKey:
           }>({ method: 'POST', path: '/v1/admin/popups', token, body }),
       },
 
-      delete: {
-        // https://snu4t-api-dev.wafflestudio.com/webjars/swagger-ui/index.html#/default/deleteConfig
-        '/v1/admin/configs/{name}/{id}': ({
-          path: { name, id },
-          token,
+      patch: {
+        '/v2/admin/configs/{name}/{configId}': ({
+          path: { name, configId },
+          accessToken,
+          body,
         }: {
-          path: { name: string; id: string };
-          token: string;
-        }) => httpCall<void>({ method: 'DELETE', path: `/v1/admin/configs/${name}/${id}`, token }),
+          path: { name: string; configId: number };
+          accessToken: string;
+          body: Pick<AdminConfigV2, 'osType' | 'value' | 'minVersion' | 'maxVersion'>;
+        }) =>
+          httpCall<AdminConfigV2>({
+            method: 'PATCH',
+            path: `/v2/admin/configs/${encodeURIComponent(name)}/${configId}`,
+            headers: { Authorization: `Bearer ${accessToken}` },
+            body,
+          }),
+      },
+
+      delete: {
+        '/v2/admin/configs/{name}/{configId}': ({
+          path: { name, configId },
+          accessToken,
+        }: {
+          path: { name: string; configId: number };
+          accessToken: string;
+        }) =>
+          httpCall<void>({
+            method: 'DELETE',
+            path: `/v2/admin/configs/${encodeURIComponent(name)}/${configId}`,
+            headers: { Authorization: `Bearer ${accessToken}` },
+          }),
 
         // https://snu4t-api-dev.wafflestudio.com/webjars/swagger-ui/index.html#/default/deletePopup
         '/v1/admin/popups/{id}': ({ path: { id }, token }: { path: { id: string }; token: string }) =>

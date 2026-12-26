@@ -8,9 +8,9 @@
 
   import type { Token } from '../entities/Auth';
   import Header from './components/Header.svelte';
+  import SideNav from './components/SideNav.svelte';
   import ThemeToggle from './components/ThemeToggle.svelte';
   import { getServiceContext } from './contexts/ServiceContext';
-  import Link from './design-system/Link.svelte';
   import ConfigDetailPage from './pages/ConfigDetailPage/index.svelte';
   import ConfigPage from './pages/ConfigPage/index.svelte';
   import DailyClassTypePage from './pages/DailyClassTypePage/index.svelte';
@@ -41,19 +41,14 @@
 <QueryClientProvider client={queryClient}>
   {#if token}
     <Router>
-      <Header {onLogout} />
-      <div class="content">
-        <nav>
-          <p class="menuLabel">관리</p>
-          <Link class={'menuItem'} href="/config">컨피그</Link>
-          <Link class={'menuItem'} href="/push-notification">푸시</Link>
-          <Link class={'menuItem'} href="/popup">팝업</Link>
-          <Link class={'menuItem'} href="/diary">강의일기장 질문</Link>
-          <Link class={'menuItem'} href="/daily-class-type">Daily Class Type</Link>
-          <Link class={'menuItem'} href="/user-search">유저 검색</Link>
-          <Link class={'menuItem'} href="/mail-logs">메일 발송 기록</Link>
-        </nav>
-        <main>
+      <div class="shell">
+        <div class="top"><Header {onLogout} /></div>
+        <div class="nav">
+          <SideNav>
+            <svelte:fragment slot="footer"><ThemeToggle /></svelte:fragment>
+          </SideNav>
+        </div>
+        <main class="main">
           <Route path="/"><HomePage /></Route>
           <Route path="/config"><ConfigPage /></Route>
           <Route path="/config/:configName" let:params>
@@ -71,31 +66,49 @@
     </Router>
   {:else}
     <LoginPage {onLogin} />
+    <div class="login-theme"><ThemeToggle /></div>
   {/if}
-  <ThemeToggle />
 </QueryClientProvider>
 
 <style>
-  .content {
-    flex: 1;
-    display: flex;
+  .shell {
+    display: grid;
+    grid-template-columns: var(--shell-nav-w) minmax(0, 1fr);
+    grid-template-rows: var(--shell-top-h) minmax(0, 1fr);
+    height: 100vh;
+    background: var(--color-shell);
+  }
 
-    & > nav {
-      width: 200px;
-      background: var(--color-bg-accent);
-      border-right: 1px solid var(--color-border-default);
-      box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.1);
+  .top {
+    grid-column: 1 / -1;
+    z-index: var(--z-index-nav);
+  }
 
-      & > .menuLabel {
-        margin: 30px 28px 10px;
-        font-size: 12px;
-        color: var(--color-text-default);
-      }
+  .nav {
+    min-height: 0;
+  }
+
+  .main {
+    min-width: 0;
+    min-height: 0;
+    overflow: auto;
+    padding: var(--space-7) var(--space-8) var(--space-12);
+  }
+
+  .login-theme {
+    position: fixed;
+    top: var(--space-4);
+    right: var(--space-4);
+  }
+
+  @media (max-width: 760px) {
+    .shell {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: var(--shell-top-h) auto minmax(0, 1fr);
     }
 
-    & > main {
-      padding: 20px;
-      flex: 1;
+    .main {
+      padding: var(--space-5) var(--space-4) var(--space-10);
     }
   }
 </style>

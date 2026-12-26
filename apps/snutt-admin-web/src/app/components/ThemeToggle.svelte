@@ -1,53 +1,64 @@
 <script lang="ts">
   import type { Theme } from '../../entities/Screen';
   import { getServiceContext } from '../contexts/ServiceContext';
+  import Icon from '../design-system/Icon.svelte';
 
   const { screenService } = getServiceContext();
 
-  $: theme = screenService.getCurrentTheme();
+  let theme: Theme = screenService.getCurrentTheme() ?? 'dark';
 
-  const items: Theme[] = ['light', 'dark', 'neon'];
+  // cycle order keeps neon as the third stop (easter egg)
+  const items: Theme[] = ['dark', 'light', 'neon'];
+  const LABEL: Record<Theme, string> = { dark: '다크', light: '라이트', neon: '네온' };
+  const ICON = { dark: 'moon', light: 'sun', neon: 'spark' } as const;
+
+  $: next = items[(items.indexOf(theme) + 1) % items.length];
 
   const onChange = () => {
-    const nextTheme = items[(items.findIndex((t) => t === theme) + 1) % items.length];
-    theme = nextTheme;
-    screenService.setCurrentTheme(nextTheme);
+    theme = next;
+    screenService.setCurrentTheme(next);
   };
 </script>
 
-<div class="wrapper">
-  <button on:click={onChange}>
-    <span style={theme !== 'light' ? 'transform: translateY(200%);' : undefined}>🌞</span>
-    <span style={theme !== 'dark' ? 'transform: translateY(200%);' : undefined}>🌙</span>
-    <span style={theme !== 'neon' ? 'transform: translateY(200%);' : undefined}>💥</span>
-  </button>
-</div>
+<button
+  class="theme-toggle"
+  type="button"
+  on:click={onChange}
+  title="테마 전환 ({LABEL[next]}로)"
+  aria-label="테마: {LABEL[theme]}. 눌러서 {LABEL[next]}로 전환"
+>
+  <Icon name={ICON[theme]} size={15} />
+  <span>{LABEL[theme]}</span>
+</button>
 
 <style>
-  div.wrapper {
-    position: fixed;
-    left: 20px;
-    bottom: 20px;
-  }
-
-  button {
-    display: flex;
-    gap: 10px;
-    padding: 4px 8px;
-    border-radius: 16px;
-    border: 2px solid var(--color-border-accent);
-    background: var(--color-bg-accent);
+  .theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    height: var(--control-h-sm);
+    padding: 0 var(--space-3);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
     cursor: pointer;
-    position: relative;
-    overflow: hidden;
+    transition:
+      color var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out),
+      background-color var(--dur-fast) var(--ease-out);
   }
 
-  button:hover {
-    opacity: 0.8;
+  .theme-toggle:hover {
+    color: var(--color-text);
+    border-color: var(--color-line-strong);
+    background: var(--color-panel);
   }
 
-  span {
-    width: 20px;
-    height: 20px;
+  .theme-toggle:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+    outline-offset: var(--focus-ring-offset);
   }
 </style>
