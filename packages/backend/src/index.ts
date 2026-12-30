@@ -228,7 +228,11 @@ export const implSnuttBackend = ({ baseUrl, apiKey }: { baseUrl: string; apiKey:
           }>({ method: 'POST', path: '/v1/admin/diary/questions', token, body }),
 
         '/v1/admin/diary/dailyClassTypes': ({ param, token }: { param: { name: string }; token: string }) =>
-          httpCall<void>({ method: 'POST', path: `/v1/admin/diary/dailyClassTypes?name=${param.name}`, token }),
+          httpCall<void>({
+            method: 'POST',
+            path: `/v1/admin/diary/dailyClassTypes?name=${encodeURIComponent(param.name)}`,
+            token,
+          }),
 
         '/v1/admin/popups': ({
           body,
@@ -284,7 +288,11 @@ export const implSnuttBackend = ({ baseUrl, apiKey }: { baseUrl: string; apiKey:
           httpCall<void>({ method: 'DELETE', path: `/v1/admin/popups/${id}`, token }),
 
         '/v1/admin/diary/dailyClassTypes': ({ name, token }: { name: string; token: string }) =>
-          httpCall<void>({ method: 'DELETE', path: `/v1/admin/diary/dailyClassTypes?name=${name}`, token }),
+          httpCall<void>({
+            method: 'DELETE',
+            path: `/v1/admin/diary/dailyClassTypes?name=${encodeURIComponent(name)}`,
+            token,
+          }),
 
         '/v1/admin/diary/questions/{id}': ({ path: { id }, token }: { path: { id: string }; token: string }) =>
           httpCall<void>({ method: 'DELETE', path: `/v1/admin/diary/questions/${id}`, token }),
