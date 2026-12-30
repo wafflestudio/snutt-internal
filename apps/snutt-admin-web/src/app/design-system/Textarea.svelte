@@ -1,41 +1,51 @@
 <script lang="ts">
-  import Typography from './Typography.svelte';
+  import { uid } from './field';
 
-  export let value: string | undefined;
+  /** mono 는 JSON 입력에만 쓴다. 나머지 속성은 <textarea> 로 넘긴다. */
+  export let value: string | undefined | null;
   export let label: string;
   export let required = false;
+  export let hint: string | undefined = undefined;
+  export let error: string | undefined | null = undefined;
+  export let mono = false;
+  export let id: string = uid('textarea');
+
+  $: describedBy = [error ? `${id}-error` : null, hint ? `${id}-hint` : null].filter(Boolean).join(' ') || undefined;
 </script>
 
-<label class="my-custom-textarea">
-  <div>
-    <Typography variant="body">{label}</Typography><span style="color: red;">{required ? '*' : ''}</span>
-  </div>
-  <textarea bind:value {required} {...$$restProps} />
-</label>
+<div class="field">
+  <label for={id} class="field-label"
+    >{label}{#if required}<span class="field-required" aria-hidden="true">*</span>{/if}</label
+  >
+  <textarea
+    {id}
+    bind:value
+    {required}
+    class="control"
+    class:mono
+    aria-invalid={error ? true : undefined}
+    aria-describedby={describedBy}
+    {...$$restProps}
+    on:input
+    on:change
+    on:blur
+    on:keydown
+  />
+  {#if hint}<p class="field-hint" id="{id}-hint">{hint}</p>{/if}
+  {#if error}<p class="field-error" id="{id}-error" role="alert">{error}</p>{/if}
+</div>
 
 <style>
-  label.my-custom-textarea {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    flex: 1;
+  textarea {
+    height: auto;
+    padding: 8px 12px;
+    line-height: var(--leading-normal);
+    resize: vertical;
   }
 
-  span {
-    font-size: 14px;
-  }
-
-  label.my-custom-textarea > textarea {
-    background: var(--color-bg-default);
-    border: 1px solid var(--color-border-default);
-    padding-inline: 12px;
-    border-radius: 4px;
-    color: var(--color-text-default);
-    width: 100%;
-    padding-top: 5px;
-  }
-
-  label.my-custom-textarea > textarea:hover {
-    opacity: 0.8;
+  .mono {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    tab-size: 2;
   }
 </style>

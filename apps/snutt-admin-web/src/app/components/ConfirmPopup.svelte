@@ -1,91 +1,69 @@
 <script lang="ts">
-  import { getRandomString } from '@si/utils';
-
   import Button from '../design-system/Button.svelte';
-  import Input from '../design-system/Input.svelte';
-  import Typography from '../design-system/Typography.svelte';
+  import { uid } from '../design-system/field';
 
-  export let type: 'basic' | 'complex';
-
+  /**
+   * 되돌리기 어려운 작업 전의 확인창. Esc, 취소, 바깥 클릭으로 닫힌다.
+   * 기본 slot 에는 대상 요약을 <dl class="kv"> 로 넣는다. confirmLabel 에는 실행할 일을 적는다.
+   */
   export let isOpen: boolean;
   export let title: string;
   export let description: string;
   export let onConfirm: () => void;
-  let confirmValue = '';
-  const confirmString = getRandomString(6);
+  export let tone: 'default' | 'danger' = 'default';
+  export let confirmLabel = '확인';
+  export let cancelLabel = '취소';
+
+  const titleId = uid('confirm-title');
+  let dialog: HTMLDialogElement | undefined;
+
+  $: if (dialog) {
+    if (isOpen && !dialog.open) {
+      dialog.showModal();
+    } else if (!isOpen && dialog.open) {
+      dialog.close();
+    }
+  }
 
   const onClose = () => {
     isOpen = false;
   };
 
-  const onKeydown = (e: KeyboardEvent) => {
-    if (e.key === 'Escape') onClose();
+  const onBackdropClick = (e: MouseEvent) => {
+    if (e.target === dialog) onClose();
+  };
+
+  const onSubmit = () => {
+    onConfirm();
   };
 </script>
 
-{#if isOpen}
-  <div class="dimmer" on:click={onClose} on:keydown={onKeydown} aria-label="dimmer" tabindex="0" role="button">
-    <div class="popup" on:click|stopPropagation on:keydown={onKeydown} aria-label="popup" tabindex="0" role="button">
-      <Typography variant="subtitle">{title}</Typography>
-      <Typography variant="body">{description}</Typography>
-      <div class="confirmBox">
-        {#if type === 'complex'}
-          <Input
-            bind:value={confirmValue}
-            label="아래 확인 문자열을 따라 입력하세요"
-            placeholder={confirmString}
-            hideLabel
-          />
-          <Typography variant="code" preventDrag>{confirmString}</Typography>
-        {/if}
-      </div>
-      <div class="buttons">
-        <Button class="cancel" on:click={onClose} variant="third">취소</Button>
-        <Button class="confirm" on:click={onConfirm}>확인</Button>
-      </div>
+<!-- svelte-ignore a11y-click-events-have-key-events a11y-no-noninteractive-element-interactions -->
+<dialog
+  bind:this={dialog}
+  class="dialog"
+  style:--dialog-w="440px"
+  aria-labelledby={titleId}
+  on:close={onClose}
+  on:click={onBackdropClick}
+>
+  <form method="dialog" on:submit|preventDefault={onSubmit}>
+    <div>
+      <h2 id={titleId}>{title}</h2>
+      <p>{description}</p>
     </div>
-  </div>
-{/if}
+    <slot />
+    <div class="dialog-buttons">
+      <Button type="button" variant="third" on:click={onClose}>{cancelLabel}</Button>
+      <Button type="submit" variant={tone === 'danger' ? 'danger-solid' : 'primary'}>{confirmLabel}</Button>
+    </div>
+  </form>
+</dialog>
 
 <style>
-  div.dimmer {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.8);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: var(--z-index-popup);
-  }
-
-  div.popup {
-    width: 400px;
-    background: var(--color-bg-default);
-    padding: 20px;
-    border-radius: 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-  }
-
-  div.confirmBox {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    flex: 1;
-    justify-content: center;
-    height: 200px;
-    padding: 20px;
-  }
-
-  div.buttons {
-    display: flex;
-    gap: 10px;
-    justify-content: space-between;
-  }
-
-  div.buttons > :global(.cancel),
-  div.buttons > :global(.confirm) {
-    flex: 1;
+  p {
+    margin-top: var(--space-1);
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
   }
 </style>

@@ -1,53 +1,21 @@
 <script lang="ts">
   import type { Theme } from '../../entities/Screen';
   import { getServiceContext } from '../contexts/ServiceContext';
+  import Button from '../design-system/Button.svelte';
 
   const { screenService } = getServiceContext();
 
-  $: theme = screenService.getCurrentTheme();
+  let theme: Theme = screenService.getCurrentTheme() ?? 'dark';
 
-  const items: Theme[] = ['light', 'dark', 'neon'];
+  const items: Theme[] = ['dark', 'light', 'neon'];
+  const LABEL: Record<Theme, string> = { dark: '다크', light: '라이트', neon: '네온' };
+
+  $: next = items[(items.indexOf(theme) + 1) % items.length];
 
   const onChange = () => {
-    const nextTheme = items[(items.findIndex((t) => t === theme) + 1) % items.length];
-    theme = nextTheme;
-    screenService.setCurrentTheme(nextTheme);
+    theme = next;
+    screenService.setCurrentTheme(next);
   };
 </script>
 
-<div class="wrapper">
-  <button on:click={onChange}>
-    <span style={theme !== 'light' ? 'transform: translateY(200%);' : undefined}>🌞</span>
-    <span style={theme !== 'dark' ? 'transform: translateY(200%);' : undefined}>🌙</span>
-    <span style={theme !== 'neon' ? 'transform: translateY(200%);' : undefined}>💥</span>
-  </button>
-</div>
-
-<style>
-  div.wrapper {
-    position: fixed;
-    left: 20px;
-    bottom: 20px;
-  }
-
-  button {
-    display: flex;
-    gap: 10px;
-    padding: 4px 8px;
-    border-radius: 16px;
-    border: 2px solid var(--color-border-accent);
-    background: var(--color-bg-accent);
-    cursor: pointer;
-    position: relative;
-    overflow: hidden;
-  }
-
-  button:hover {
-    opacity: 0.8;
-  }
-
-  span {
-    width: 20px;
-    height: 20px;
-  }
-</style>
+<Button variant="ghost" type="button" on:click={onChange}>테마: {LABEL[theme]}</Button>

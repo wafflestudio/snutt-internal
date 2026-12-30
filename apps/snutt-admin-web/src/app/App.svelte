@@ -7,10 +7,9 @@
   import { Route, Router } from 'svelte-routing';
 
   import type { Token } from '../entities/Auth';
-  import Header from './components/Header.svelte';
+  import SideNav from './components/SideNav.svelte';
   import ThemeToggle from './components/ThemeToggle.svelte';
   import { getServiceContext } from './contexts/ServiceContext';
-  import Link from './design-system/Link.svelte';
   import ConfigDetailPage from './pages/ConfigDetailPage/index.svelte';
   import ConfigPage from './pages/ConfigPage/index.svelte';
   import DailyClassTypePage from './pages/DailyClassTypePage/index.svelte';
@@ -41,19 +40,9 @@
 <QueryClientProvider client={queryClient}>
   {#if token}
     <Router>
-      <Header {onLogout} />
-      <div class="content">
-        <nav>
-          <p class="menuLabel">관리</p>
-          <Link class={'menuItem'} href="/config">컨피그</Link>
-          <Link class={'menuItem'} href="/push-notification">푸시</Link>
-          <Link class={'menuItem'} href="/popup">팝업</Link>
-          <Link class={'menuItem'} href="/diary">강의일기장 질문</Link>
-          <Link class={'menuItem'} href="/daily-class-type">Daily Class Type</Link>
-          <Link class={'menuItem'} href="/user-search">유저 검색</Link>
-          <Link class={'menuItem'} href="/mail-logs">메일 발송 기록</Link>
-        </nav>
-        <main>
+      <div class="shell">
+        <div class="nav"><SideNav {onLogout} /></div>
+        <main class="main">
           <Route path="/"><HomePage /></Route>
           <Route path="/config"><ConfigPage /></Route>
           <Route path="/config/:configName" let:params>
@@ -71,31 +60,41 @@
     </Router>
   {:else}
     <LoginPage {onLogin} />
+    <div class="login-theme"><ThemeToggle /></div>
   {/if}
-  <ThemeToggle />
 </QueryClientProvider>
 
 <style>
-  .content {
-    flex: 1;
-    display: flex;
+  .shell {
+    display: grid;
+    grid-template-columns: var(--shell-nav-w) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    height: 100vh;
+  }
 
-    & > nav {
-      width: 200px;
-      background: var(--color-bg-accent);
-      border-right: 1px solid var(--color-border-default);
-      box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.1);
+  .nav {
+    min-height: 0;
+  }
 
-      & > .menuLabel {
-        margin: 30px 28px 10px;
-        font-size: 12px;
-        color: var(--color-text-default);
-      }
+  .main {
+    overflow: auto;
+    padding: var(--space-10) var(--space-12) 80px;
+  }
+
+  .login-theme {
+    position: fixed;
+    left: var(--space-5);
+    bottom: var(--space-5);
+  }
+
+  @media (max-width: 760px) {
+    .shell {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr);
     }
 
-    & > main {
-      padding: 20px;
-      flex: 1;
+    .main {
+      padding: var(--space-5) var(--space-4) var(--space-12);
     }
   }
 </style>

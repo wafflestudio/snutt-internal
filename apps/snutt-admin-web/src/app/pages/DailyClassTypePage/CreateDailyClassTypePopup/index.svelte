@@ -2,10 +2,13 @@
   import { useQueryClient } from '@tanstack/svelte-query';
 
   import { type Token } from '../../../../entities/Auth';
+  import ConfirmPopup from '../../../components/ConfirmPopup.svelte';
   import { getServiceContext } from '../../../contexts/ServiceContext';
   import Button from '../../../design-system/Button.svelte';
+  import Dialog from '../../../design-system/Dialog.svelte';
   import Input from '../../../design-system/Input.svelte';
-  import Typography from '../../../design-system/Typography.svelte';
+  import Notice from '../../../design-system/Notice.svelte';
+  import { errorMessage } from '../../../errorMessage';
 
   export let token: Token;
   export let onClose: () => void;
@@ -14,64 +17,71 @@
   const queryClient = useQueryClient();
 
   let name = '';
-  let errorMessage = '';
+  let submitError = '';
+  let attempted = false;
+  let isConfirmOpen = false;
+  let submitting = false;
+
+  $: nameError = attempted && !name.trim() ? '유형 이름을 입력하세요.' : undefined;
+
+  const onClickReview = () => {
+    attempted = true;
+    submitError = '';
+    if (!name.trim()) return;
+    isConfirmOpen = true;
+  };
 
   const onClickCreate = async () => {
+    isConfirmOpen = false;
+    submitting = true;
     try {
       await diaryService.createDailyClassType(
         {
-          name,
+          name: name.trim(),
         },
         token,
       );
       await queryClient.invalidateQueries({ queryKey: ['diaryService'] });
       onClose();
     } catch (err) {
-      const message = err instanceof Error ? err.message : '알 수 없는 오류가 발생했습니다.';
-      errorMessage = message;
+      submitError = errorMessage(err) ?? '요청이 실패했습니다.';
+    } finally {
+      submitting = false;
     }
   };
 </script>
 
-<div class="dimmer">
-  <div class="question">
-    <Typography variant="subtitle">DailyClassType 추가하기</Typography>
-    <Input required type="text" label="name" bind:value={name} />
-    <Typography variant="code">{errorMessage}</Typography>
-    <div class="buttons">
-      <Button on:click={onClose} variant="third">취소</Button>
-      <Button on:click={onClickCreate}>추가</Button>
-    </div>
-  </div>
-</div>
+<Dialog title="수업 유형 추가" {onClose} busy={submitting} width="400px" on:submit={onClickReview}>
+  <Input
+    required
+    type="text"
+    label="이름"
+    autocomplete="off"
+    placeholder="예: 이론 강의"
+    error={nameError}
+    bind:value={name}
+  />
 
-<style>
-  div.dimmer {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.8);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: var(--z-index-popup);
-  }
+  {#if submitError}
+    <Notice tone="danger" title="수업 유형을 추가하지 못했습니다">{submitError}</Notice>
+  {/if}
 
-  div.question {
-    display: flex;
-    flex-direction: column;
-    gap: 30px;
-    background: var(--color-bg-default);
-    padding: 20px;
-    border-radius: 12px;
-    width: 600px;
-    max-width: calc(100% - 40px);
-    max-height: 700px;
-    overflow: scroll;
-  }
+  <svelte:fragment slot="footer">
+    <Button type="button" variant="third" on:click={onClose} disabled={submitting}>취소</Button>
+    <Button type="submit" loading={submitting}>내용 확인</Button>
+  </svelte:fragment>
+</Dialog>
 
-  .buttons {
-    display: flex;
-    gap: 20px;
-    justify-content: flex-end;
-  }
-</style>
+<ConfirmPopup
+  bind:isOpen={isConfirmOpen}
+  title="이 수업 유형을 추가할까요?"
+  description="확인하면 유형이 등록됩니다."
+  confirmLabel="유형 추가"
+  cancelLabel="돌아가서 수정"
+  onConfirm={onClickCreate}
+>
+  <dl class="kv">
+    <dt>이름</dt>
+    <dd>{name.trim()}</dd>
+  </dl>
+</ConfirmPopup>

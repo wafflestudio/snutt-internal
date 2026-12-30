@@ -4,15 +4,19 @@
   import type { Token } from '../../../entities/Auth';
   import { AUTH_PROVIDER_LABEL } from '../../../entities/User';
   import { getServiceContext } from '../../contexts/ServiceContext';
-  import Button from '../../design-system/Button.svelte';
+  import ExpandRow from '../../design-system/ExpandRow.svelte';
+  import FilterBar from '../../design-system/FilterBar.svelte';
   import Input from '../../design-system/Input.svelte';
-  import Typography from '../../design-system/Typography.svelte';
+  import ListState from '../../design-system/ListState.svelte';
+  import PageHeader from '../../design-system/PageHeader.svelte';
+  import Status from '../../design-system/Status.svelte';
 
   export let token: Token;
 
   const { userService } = getServiceContext();
 
   let email = '';
+  let lastEmail: string | null = null;
 
   const mutation = createMutation({
     mutationFn: (req: { email: string }) => userService.searchUsersByEmail({ email: req.email, token }),
@@ -20,267 +24,151 @@
 
   $: isValid = email.trim().length > 0 && !$mutation.isPending;
 
-  const onSubmit = () => isValid && $mutation.mutate({ email });
-
-  let openSocialId: string | null = null;
-  let popupTop = 0;
-  let popupLeft = 0;
-  let popupFlip = false;
-
-  const toggleSocial = (e: MouseEvent, userId: string) => {
-    if (openSocialId === userId) {
-      openSocialId = null;
-      return;
-    }
-    const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    popupFlip = window.innerHeight - rect.bottom < 120;
-    popupTop = popupFlip ? rect.top : rect.bottom + 4;
-    popupLeft = rect.left;
-    openSocialId = userId;
+  const onSubmit = () => {
+    if (!isValid) return;
+    lastEmail = email;
+    $mutation.mutate({ email });
   };
 
-  const closePopup = () => {
-    openSocialId = null;
+  const onRetry = () => {
+    if (lastEmail !== null) $mutation.mutate({ email: lastEmail });
   };
 
-  const formatDate = (iso: string) => {
-    try {
-      const d = new Date(iso);
-      const pad = (n: number) => String(n).padStart(2, '0');
-      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
-    } catch {
-      return iso;
-    }
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const toDate = (value: string | number) => {
+    const d = new Date(value);
+    return Number.isNaN(d.getTime()) ? null : d;
   };
+  const formatTime = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  const formatDay = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
+  $: users = $mutation.data ?? [];
 </script>
 
-<div class="wrapper">
-  <header class="header">
-    <Typography variant="subtitle">유저 검색</Typography>
-  </header>
+<div class="page">
+  <PageHeader title="유저 검색" />
 
-  <form on:submit|preventDefault={onSubmit}>
-    <div class="search-row">
-      <Input required label="이메일" bind:value={email} placeholder="example@snu.ac.kr" />
-      <Button type="submit" disabled={!isValid}>검색</Button>
-    </div>
-  </form>
+  <FilterBar
+    label="유저 검색"
+    hint="대소문자까지 정확히 일치해야 합니다. 비활성 유저도 나옵니다."
+    loading={$mutation.isPending}
+    disabled={!isValid}
+    on:submit={onSubmit}
+  >
+    <Input
+      required
+      label="이메일"
+      width="320px"
+      bind:value={email}
+      placeholder="example@snu.ac.kr"
+      autocomplete="off"
+      spellcheck="false"
+    />
+  </FilterBar>
 
-  <section class="results">
-    {#if $mutation.isPending}
-      <Typography variant="body">검색 중...</Typography>
-    {:else if $mutation.isError}
-      <Typography variant="body">검색 실패: {String($mutation.error)}</Typography>
-    {:else if $mutation.data}
-      {#if $mutation.data.length === 0}
-        <Typography variant="body">일치하는 유저가 없습니다.</Typography>
-      {:else}
-        <Typography variant="body">{$mutation.data.length}건 검색됨</Typography>
-        <div class="table-wrapper">
-          <table>
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>이메일</th>
-                <th>인증 여부</th>
-                <th>닉네임</th>
-                <th>localId</th>
-                <th>활성</th>
-                <th>관리자</th>
-                <th>로그인 수단</th>
-                <th>소셜 계정</th>
-                <th>가입일</th>
-                <th>최근 로그인</th>
-              </tr>
-            </thead>
-            <tbody>
-              {#each $mutation.data as user (user.id)}
-                <tr>
-                  <td class="mono">{user.id}</td>
-                  <td>{user.email ?? '-'}</td>
-                  <td>
-                    {#if user.isEmailVerified == null}
-                      -
-                    {:else}
-                      <span
-                        class="badge"
-                        class:verified={user.isEmailVerified}
-                        class:unverified={!user.isEmailVerified}
-                      >
-                        {user.isEmailVerified ? '인증' : '미인증'}
-                      </span>
-                    {/if}
-                  </td>
-                  <td>{user.nickname}</td>
-                  <td class="mono">{user.localId ?? '-'}</td>
-                  <td>{user.active ? '활성' : '비활성'}</td>
-                  <td>{user.isAdmin ? '예' : '아니오'}</td>
-                  <td>
-                    {#if user.authProviders.length === 0}
-                      (없음)
-                    {:else}
-                      {user.authProviders.map((p) => AUTH_PROVIDER_LABEL[p]).join(', ')}
-                    {/if}
-                  </td>
-                  <td>
-                    <button class="social-toggle" on:click|stopPropagation={(e) => toggleSocial(e, user.id)}>
-                      상세
-                    </button>
-                  </td>
-                  <td class="nowrap">{formatDate(user.regDate)}</td>
-                  <td class="nowrap">{formatDate(new Date(user.lastLoginTimestamp).toISOString())}</td>
-                </tr>
-              {/each}
-            </tbody>
-          </table>
-        </div>
-      {/if}
-    {:else}
-      <Typography variant="body"
-        >이메일을 입력해 유저를 검색하세요. (대소문자 정확히 일치해야 함, 비활성 유저 포함)</Typography
-      >
-    {/if}
-  </section>
+  {#if !$mutation.isIdle}
+    <ListState
+      loading={$mutation.isPending}
+      error={$mutation.isError ? $mutation.error ?? '알 수 없는 오류' : undefined}
+      onRetry={lastEmail !== null ? onRetry : undefined}
+      empty={users.length === 0}
+      emptyText="일치하는 유저가 없습니다. 소셜 로그인 유저는 소셜 계정 이메일과 다를 수 있습니다."
+    >
+      <p class="total muted">{users.length}명</p>
+      <ul class="rows">
+        {#each users as user (user.id)}
+          {@const lastLogin = toDate(user.lastLoginTimestamp)}
+          {@const regDate = toDate(user.regDate)}
+          <ExpandRow open={users.length === 1} columns="minmax(0, 4fr) minmax(0, 4fr) minmax(0, 3fr) max-content">
+            <svelte:fragment slot="summary">
+              <span class="name">
+                <strong>{user.nickname}</strong>
+                {#if !user.active}<Status tone="danger">비활성</Status>{/if}
+                {#if user.isAdmin}<Status tone="muted">관리자</Status>{/if}
+              </span>
+              <span class="brief">{user.localId ?? '아이디 없음'}</span>
+              <span class="brief">{user.authProviders.map((p) => AUTH_PROVIDER_LABEL[p]).join(', ') || '-'}</span>
+              <span class="brief tnum">{lastLogin ? `${formatDay(lastLogin)} 로그인` : '-'}</span>
+            </svelte:fragment>
+            <div class="columns">
+              <dl class="kv">
+                <dt>이메일</dt>
+                <dd>
+                  {user.email ?? '-'}
+                  {#if user.isEmailVerified === false}
+                    <Status tone="warning">미인증</Status>
+                  {:else if user.isEmailVerified}
+                    <Status tone="muted">인증</Status>
+                  {/if}
+                </dd>
+                <dt>아이디</dt>
+                <dd>{user.localId ?? '-'}</dd>
+                <dt>로그인 수단</dt>
+                <dd>{user.authProviders.map((p) => AUTH_PROVIDER_LABEL[p]).join(', ') || '-'}</dd>
+                <dt>최근 로그인</dt>
+                <dd class="tnum">{lastLogin ? `${formatDay(lastLogin)} ${formatTime(lastLogin)}` : '-'}</dd>
+                <dt>상태</dt>
+                <dd>{user.active ? '활성' : '비활성'}{user.isAdmin ? ', 관리자' : ''}</dd>
+                <dt>가입일</dt>
+                <dd class="tnum">{regDate ? formatDay(regDate) : user.regDate}</dd>
+                <dt>유저 ID</dt>
+                <dd>{user.id}</dd>
+              </dl>
+              <section aria-label="{user.nickname}의 소셜 계정">
+                <h3>소셜 계정</h3>
+                <dl class="kv">
+                  <dt>구글</dt>
+                  <dd>{user.socialAccounts.googleEmail ?? '-'}</dd>
+                  <dt>카카오</dt>
+                  <dd>{user.socialAccounts.kakaoEmail ?? '-'}</dd>
+                  <dt>애플</dt>
+                  <dd>{user.socialAccounts.appleEmail ?? '-'}</dd>
+                  <dt>페이스북</dt>
+                  <dd>{user.socialAccounts.facebookName ?? '-'}</dd>
+                </dl>
+              </section>
+            </div>
+          </ExpandRow>
+        {/each}
+      </ul>
+    </ListState>
+  {/if}
 </div>
 
-<svelte:body on:click={closePopup} />
-
-{#if openSocialId}
-  {@const user = $mutation.data?.find((u) => u.id === openSocialId)}
-  {#if user}
-    <div
-      class="social-popup"
-      role="presentation"
-      class:flip={popupFlip}
-      style="top:{popupTop}px;left:{popupLeft}px"
-      on:click|stopPropagation
-    >
-      <ul class="social-list">
-        <li>google: {user.socialAccounts.googleEmail ?? '-'}</li>
-        <li>kakao: {user.socialAccounts.kakaoEmail ?? '-'}</li>
-        <li>apple: {user.socialAccounts.appleEmail ?? '-'}</li>
-        <li>facebook: {user.socialAccounts.facebookName ?? '-'}</li>
-      </ul>
-    </div>
-  {/if}
-{/if}
-
 <style>
-  div.wrapper {
+  .total {
+    margin-bottom: var(--space-2);
+    font-size: var(--text-sm);
+  }
+
+  .name {
     display: flex;
-    flex-direction: column;
-    gap: 20px;
+    align-items: baseline;
+    gap: var(--space-2);
+    min-width: 0;
   }
 
-  header.header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+  .name strong {
+    font-weight: var(--weight-semibold);
+    overflow-wrap: anywhere;
   }
 
-  form > .search-row {
-    display: flex;
-    gap: 12px;
-    align-items: flex-end;
+  .columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: var(--space-5) var(--space-10);
+    align-items: start;
   }
 
-  section.results {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+  h3 {
+    margin-bottom: var(--space-3);
+    font-size: var(--text-md);
+    font-weight: var(--weight-semibold);
   }
 
-  div.table-wrapper {
-    overflow-x: auto;
-  }
-
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 13px;
-  }
-
-  th {
-    text-align: left;
-    padding: 8px 12px;
-    border-bottom: 2px solid var(--color-border, #e0e0e0);
-    white-space: nowrap;
-    color: var(--color-text-default);
-    font-weight: 600;
-  }
-
-  td {
-    padding: 8px 12px;
-    border-bottom: 1px solid var(--color-border, #e0e0e0);
-    vertical-align: top;
-    color: var(--color-text-default);
-  }
-
-  tr:last-child td {
-    border-bottom: none;
-  }
-
-  td.mono {
-    font-family: monospace;
-    font-size: 12px;
-    word-break: break-all;
-  }
-
-  td.nowrap {
-    white-space: nowrap;
-  }
-
-  span.badge {
-    display: inline-block;
-    margin-left: 4px;
-    padding: 1px 5px;
-    border-radius: 4px;
-    font-size: 11px;
-  }
-
-  span.badge.verified {
-    background: #d4edda;
-    color: #155724;
-  }
-
-  span.badge.unverified {
-    background: #f8d7da;
-    color: #721c24;
-  }
-
-  button.social-toggle {
-    background: none;
-    border: none;
-    padding: 0;
-    cursor: pointer;
-    font-size: 13px;
-    color: var(--color-text-default);
-    text-decoration: underline;
-  }
-
-  :global(div.social-popup) {
-    position: fixed;
-    z-index: 1000;
-    background: var(--color-surface, #fff);
-    border: 1px solid var(--color-border, #e0e0e0);
-    border-radius: 6px;
-    padding: 8px 12px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-    white-space: nowrap;
-  }
-
-  :global(div.social-popup.flip) {
-    transform: translateY(-100%);
-  }
-
-  :global(ul.social-list) {
-    margin: 0;
-    padding: 0;
-    font-size: 12px;
-    list-style: none;
-  }
-
-  :global(ul.social-list li + li) {
-    margin-top: 4px;
+  @media (max-width: 900px) {
+    .columns {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 </style>

@@ -1,89 +1,180 @@
-:root {
-  --palette-gray-00: #000000;
-  --palette-gray-10: #1f1f1f;
-  --palette-gray-20: #242424;
-  --palette-gray-30: #333333;
-  --palette-gray-40: #555555;
-  --palette-gray-50: #777777;
-  --palette-gray-60: #999999;
-  --palette-gray-70: #b3b3b3;
-  --palette-gray-80: #d9d9d9;
-  --palette-gray-90: #e5e5e5;
-  --palette-gray-100: #ffffff;
+/*
+ * SNUTT Admin 디자인 토큰. 색, 둥글기, 글자 크기는 SNUTT 웹(snutt-web)을 따른다. 기준은 DESIGN.md 참고.
+ * 테마는 <html data-theme> 로 고른다 (createHtmlDocumentThemeRepository).
+ */
 
-  --palette-waffle-50: #eb8f58;
+:root {
+  --font-sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, 'Apple SD Gothic Neo',
+    'Noto Sans KR', sans-serif;
+  /* JetBrains Mono 에는 한글이 없어 Pretendard 로 받는다 */
+  --font-mono: 'JetBrains Mono', 'Pretendard Variable', Pretendard, ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --text-xs: 0.75rem; /* 12 */
+  --text-sm: 0.8125rem; /* 13 */
+  --text-md: 0.875rem; /* 14, 본문 */
+  --text-lg: 1.0625rem; /* 17, 창 제목과 카드 제목 */
+  --text-xl: 1.375rem; /* 22, 페이지 제목 */
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  --leading-tight: 1.3;
+  --leading-normal: 1.5;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  --radius: 6px; /* 버튼, 입력칸 */
+  --radius-card: 10px; /* 묶음, 표, 이미지 */
+  --radius-dialog: 15px;
+
+  --control-h: 38px;
+  --shell-nav-w: 232px;
+
+  --focus-ring: 2px solid var(--color-focus);
 }
 
+:root,
 :root[data-theme='dark'] {
-  --color-bg-default: var(--palette-gray-20);
-  --color-bg-accent: var(--palette-gray-10);
-  --color-bg-primary: var(--palette-waffle-50);
-  --color-bg-third: var(--palette-gray-50);
-  --color-bg-disabled: var(--palette-gray-30);
+  color-scheme: dark;
 
-  --color-border-default: var(--palette-gray-40);
-  --color-border-accent: var(--palette-gray-60);
+  --color-bg: #222222;
+  --color-bg-side: #2b2b2b;
+  --color-bg-input: #2b2b2b;
+  --color-bg-subtle: #2b2b2b;
+  --color-bg-hover: #3c3c3c;
+  --color-text: #ffffff;
+  --color-text-muted: #b3b3b3;
+  --color-line: #3c3c3c;
+  --color-line-strong: #505050;
+  --color-brand: #eb8f58;
+  --color-brand-hover: #f0a273;
+  --color-brand-contrast: #1f1f1f;
+  --color-danger: #e5645a;
+  --color-danger-hover: #ec7d74;
+  --color-danger-ink: #f28b82;
+  --color-danger-contrast: #1f1f1f;
+  --color-danger-bg: #3a2422;
+  --color-warning-ink: #e8b45a;
+  --color-warning-bg: #35291a;
+  --color-success-ink: #8fc79c;
+  --color-success-bg: #22301f;
+  --color-focus: #ededed;
+  --color-overlay: rgb(0 0 0 / 0.6);
 
-  --color-text-default: var(--palette-gray-100);
+  --shadow-pop: 0 8px 40px rgb(0 0 0 / 0.45);
+  --shadow-menu: 0 4px 16px rgb(0 0 0 / 0.35);
 }
 
 :root[data-theme='light'] {
-  --color-bg-default: var(--palette-gray-100);
-  --color-bg-accent: var(--palette-gray-90);
-  --color-bg-primary: var(--palette-waffle-50);
-  --color-bg-third: var(--palette-gray-80);
-  --color-bg-disabled: var(--palette-gray-80);
+  color-scheme: light;
 
-  --color-border-default: var(--palette-gray-80);
-  --color-border-accent: var(--palette-gray-50);
+  --color-bg: #ffffff;
+  --color-bg-side: #f7f7f7;
+  --color-bg-input: #f7f7f7;
+  --color-bg-subtle: #f7f7f7;
+  --color-bg-hover: #ebebed;
+  --color-text: #1c1c1e;
+  --color-text-muted: #6b6a70;
+  --color-line: #ebebed;
+  --color-line-strong: #dcdcde;
+  --color-brand: #eb8f58;
+  --color-brand-hover: #e47f43;
+  --color-brand-contrast: #1f1f1f;
+  --color-danger: #c8372d;
+  --color-danger-hover: #b02e25;
+  --color-danger-ink: #b02e25;
+  --color-danger-contrast: #ffffff;
+  --color-danger-bg: #fbeceb;
+  --color-warning-ink: #8a5800;
+  --color-warning-bg: #fdf3dc;
+  --color-success-ink: #2a6f3e;
+  --color-success-bg: #eaf4ec;
+  --color-focus: #1f1f1f;
+  --color-overlay: rgb(0 0 0 / 0.4);
 
-  --color-text-default: var(--palette-gray-10);
+  --shadow-pop: 0 8px 40px rgb(4 30 29 / 0.14);
+  --shadow-menu: 0 4px 16px rgb(0 0 0 / 0.1);
 }
 
+/* 네온은 팀이 남기기로 한 이스터 에그 */
 :root[data-theme='neon'] {
-  --color-bg-default: linear-gradient(to top right, rgb(0, 0, 0) 0%, rgb(12, 54, 6) 100%);
-  --color-bg-accent: linear-gradient(to top right, rgb(0, 0, 0) 0%, rgb(6, 36, 2) 90%, rgb(44, 207, 23) 100%);
-  --color-bg-primary: linear-gradient(to top right, rgb(168, 168, 168) 0%, rgb(31, 214, 6) 100%);
-  --color-bg-third: var(--palette-gray-20);
-  --color-bg-disabled: linear-gradient(to top right, rgb(168, 168, 168) 0%, rgb(218, 240, 215) 100%);
+  color-scheme: dark;
 
-  --color-border-default: #00ff00;
-  --color-border-accent: #ff00ff;
+  --color-bg: #000000;
+  --color-bg-side: #031203;
+  --color-bg-input: #031203;
+  --color-bg-subtle: #062206;
+  --color-bg-hover: #0a2e0a;
+  --color-text: #85fb85;
+  --color-text-muted: #5fd35f;
+  --color-line: #0b6b0b;
+  --color-line-strong: #00ff00;
+  --color-brand: #39ff14;
+  --color-brand-hover: #7dff63;
+  --color-brand-contrast: #000000;
+  --color-danger: #ff3b3b;
+  --color-danger-hover: #ff6a6a;
+  --color-danger-ink: #ff6a6a;
+  --color-danger-contrast: #000000;
+  --color-danger-bg: #220606;
+  --color-warning-ink: #ff5cff;
+  --color-warning-bg: #1a001a;
+  --color-success-ink: #85fb85;
+  --color-success-bg: #062206;
+  --color-focus: #ff00ff;
+  --color-overlay: rgb(0 0 0 / 0.8);
 
-  --color-text-default: #85fb85;
+  --shadow-pop: 0 0 0 1px #ff00ff, 0 0 24px rgb(0 255 0 / 0.35);
+  --shadow-menu: 0 0 0 1px #ff00ff;
+}
 
-  * button:not(:disabled) {
-    color: #fff352;
-    border: 1px solid #fff352;
-    box-shadow:
-      0 0 5px #fff352,
-      0 0 5px #fff352 inset;
-    z-index: 2;
-    transition: all 0.3s ease;
-    overflow: hidden;
-    position: relative;
-  }
-  * button:not(:disabled):after {
-    position: absolute;
-    content: ' ';
-    z-index: -1;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    transition: all 0.3s ease;
-  }
-  * button:not(:disabled):hover {
-    color: #000;
-  }
-  * button:not(:disabled):hover:after {
-    background: #fff352;
-    -webkit-transform: scale(2) rotate(180deg);
-    transform: scale(2) rotate(180deg);
-    box-shadow:
-      4px 4px 6px 0 rgba(255, 255, 255, 1),
-      -4px -4px 6px 0 rgba(116, 125, 136, 0.2),
-      inset -4px -4px 6px 0 rgba(255, 255, 255, 1),
-      inset 4px 4px 6px 0 rgba(116, 125, 136, 0.3);
+/* 노란 네온관 버튼. 위험 버튼은 제외한다 */
+:root[data-theme='neon'] .btn.btn:not(:disabled):not(.danger):not(.danger-solid) {
+  color: #fff352;
+  background: transparent;
+  border-color: #fff352;
+  box-shadow:
+    0 0 5px #fff352,
+    0 0 5px #fff352 inset;
+  overflow: hidden;
+  position: relative;
+  z-index: 0;
+  transition: color 0.3s ease;
+}
+
+:root[data-theme='neon'] .btn.btn:not(:disabled):not(.danger):not(.danger-solid)::after {
+  position: absolute;
+  content: '';
+  z-index: -1;
+  inset: 0;
+  transition: all 0.3s ease;
+}
+
+:root[data-theme='neon'] .btn.btn:not(:disabled):not(.danger):not(.danger-solid):hover {
+  color: #000;
+}
+
+:root[data-theme='neon'] .btn.btn:not(:disabled):not(.danger):not(.danger-solid):hover::after {
+  background: #fff352;
+  transform: scale(2) rotate(180deg);
+}
+
+:root[data-theme='neon'] h1 {
+  text-shadow: 0 0 8px rgb(133 251 133 / 0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme='neon'] .btn.btn:not(:disabled):not(.danger):not(.danger-solid)::after {
+    transition: none;
   }
 }

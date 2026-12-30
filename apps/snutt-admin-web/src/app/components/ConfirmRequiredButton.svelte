@@ -1,14 +1,14 @@
 <script lang="ts">
-  import { getEnvironmentContext } from '../contexts/EnvironmentContext';
   import Button from '../design-system/Button.svelte';
   import ConfirmPopup from './ConfirmPopup.svelte';
 
+  /** 누르면 확인창을 거쳐 onConfirm 을 실행하는 버튼. slot "summary" 는 확인창의 대상 요약이다. */
   export let confirmTitle: string;
   export let confirmMessage: string;
   export let onConfirm: () => void;
   export let skipConfirm: boolean = false;
-
-  const { APP_ENV } = getEnvironmentContext();
+  export let confirmLabel = '확인';
+  export let variant: 'primary' | 'third' | 'danger' | 'danger-solid' | 'ghost' = 'primary';
 
   let isOpen = false;
 
@@ -22,7 +22,7 @@
   };
 </script>
 
-<Button on:click={skipConfirm ? onClickConfirm : onClickButton} type="button" {...$$restProps}>
+<Button {...$$restProps} {variant} type="button" on:click={skipConfirm ? onClickConfirm : onClickButton}>
   <slot />
 </Button>
 
@@ -31,5 +31,8 @@
   description={confirmMessage}
   onConfirm={onClickConfirm}
   bind:isOpen
-  type={APP_ENV === 'prod' ? 'complex' : 'basic'}
-/>
+  {confirmLabel}
+  tone={variant === 'danger' || variant === 'danger-solid' ? 'danger' : 'default'}
+>
+  <slot name="summary" />
+</ConfirmPopup>
