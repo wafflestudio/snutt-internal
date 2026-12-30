@@ -61,17 +61,17 @@
         <Select bind:value={os} values={['android', 'ios'].map((item) => ({ value: item, label: item }))} label="OS" />
       </Segment>
       <Segment width="104px">
-        <Input label="Major" bind:value={version1} type="number" min="1" max="3" step="1" mono />
+        <Input label="Major" bind:value={version1} type="number" min="1" max="3" step="1" />
       </Segment>
       <Segment width="104px">
-        <Input label="Minor" bind:value={version2} type="number" min="0" step="1" mono />
+        <Input label="Minor" bind:value={version2} type="number" min="0" step="1" />
       </Segment>
       <Segment width="104px">
-        <Input label="Patch" bind:value={version3} type="number" min="0" step="1" mono />
+        <Input label="Patch" bind:value={version3} type="number" min="0" step="1" />
       </Segment>
       <Segment label="조회 대상" grow>
         {#if versionValid}
-          <span class="target mono">{os} {ver1Num}.{ver2Num}.{ver3Num}</span>
+          <span class="target tnum">{os} {ver1Num}.{ver2Num}.{ver3Num}</span>
         {:else}
           <span class="target invalid">버전을 숫자로 입력하세요</span>
         {/if}
@@ -148,7 +148,6 @@
   }
 
   .name :global(.row-link) {
-    font-family: var(--font-mono);
     font-size: var(--text-md);
     font-weight: var(--weight-semibold);
     color: var(--color-text);
@@ -168,7 +167,7 @@
     -webkit-line-clamp: 3;
     line-clamp: 3;
     overflow: hidden;
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: var(--text-xs);
     line-height: 1.6;
     color: var(--color-text-muted);

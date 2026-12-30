@@ -104,7 +104,7 @@
       <tr class:is-muted={deleting}>
         <td class="id top">{adminConfig.id}</td>
         <td class="top os">{adminConfig.osType}</td>
-        <td class="top mono nowrap">
+        <td class="top tnum nowrap">
           <span class:open={!adminConfig.minVersion}>{adminConfig.minVersion ?? '처음'}</span>
           <span class="sep">~</span>
           <span class:open={!adminConfig.maxVersion}>{adminConfig.maxVersion ?? '끝'}</span>
@@ -132,15 +132,15 @@
             삭제
             <dl slot="summary" class="summary">
               <dt>컨피그</dt>
-              <dd class="mono strong">{configName}</dd>
+              <dd class="tnum strong">{configName}</dd>
               <dt>조건 ID</dt>
-              <dd class="mono">{adminConfig.id}</dd>
+              <dd class="tnum">{adminConfig.id}</dd>
               <dt>OS</dt>
               <dd>{adminConfig.osType}</dd>
               <dt>버전</dt>
-              <dd class="mono">{adminConfig.minVersion ?? '처음'} ~ {adminConfig.maxVersion ?? '끝'}</dd>
+              <dd class="tnum">{adminConfig.minVersion ?? '처음'} ~ {adminConfig.maxVersion ?? '끝'}</dd>
               <dt>값</dt>
-              <dd class="mono clip">{JSON.stringify(adminConfig.value)}</dd>
+              <dd class="tnum clip">{JSON.stringify(adminConfig.value)}</dd>
             </dl>
           </ConfirmRequiredButton>
         </td>
@@ -196,8 +196,6 @@
   }
 
   .page :global(.page-header h1) {
-    font-family: var(--font-mono);
-    letter-spacing: 0;
     word-break: break-all;
   }
 
@@ -233,7 +231,6 @@
   }
 
   .open {
-    font-family: var(--font-sans);
     font-weight: var(--weight-regular);
     font-size: var(--text-sm);
     color: var(--color-text-dim);

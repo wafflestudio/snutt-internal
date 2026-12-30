@@ -159,7 +159,7 @@
         </td>
         <td class="user">
           <span class="nickname">{user.nickname}</span>
-          <span class="mono uid">{user.id}</span>
+          <span class="tnum uid">{user.id}</span>
         </td>
         <td class="mail">
           <span class="addr">{user.email ?? '-'}</span>

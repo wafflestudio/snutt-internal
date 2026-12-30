@@ -90,7 +90,7 @@
     <header class="head">
       <div>
         <h2 id="edit-config-title">컨피그 수정</h2>
-        <p class="desc"><span class="mono">{configName}</span> · {config.osType} · 조건 ID {config.id}</p>
+        <p class="desc"><span class="tnum">{configName}</span> · {config.osType} · 조건 ID {config.id}</p>
       </div>
       <button type="button" class="close" aria-label="닫기" on:click={onClose} disabled={submitting}>
         <Icon name="close" size={18} />
@@ -100,7 +100,6 @@
     <div class="versions">
       <Input
         label="최소 버전"
-        mono
         autocomplete="off"
         placeholder="제한 없음"
         error={minError}
@@ -109,7 +108,6 @@
       />
       <Input
         label="최대 버전"
-        mono
         autocomplete="off"
         placeholder="제한 없음"
         error={maxError}
@@ -152,11 +150,11 @@
 >
   <dl class="summary">
     <dt>컨피그</dt>
-    <dd class="mono">{configName}</dd>
+    <dd class="tnum">{configName}</dd>
     <dt>OS · ID</dt>
-    <dd>{config.osType} · <span class="mono">{config.id}</span></dd>
+    <dd>{config.osType} · <span class="tnum">{config.id}</span></dd>
     <dt>버전</dt>
-    <dd class="mono">
+    <dd class="tnum">
       {#if versionChanged}
         <span class="before">{range(config)}</span>
         <span class="after">{range(update)}</span>

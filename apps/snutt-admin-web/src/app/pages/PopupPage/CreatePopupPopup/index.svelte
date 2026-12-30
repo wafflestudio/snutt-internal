@@ -91,7 +91,6 @@
           required
           type="text"
           label="Key"
-          mono
           autocomplete="off"
           spellcheck="false"
           placeholder="예: 2026-spring-event"
@@ -133,7 +132,7 @@
         {#if file}
           <p class="file-meta">
             <span class="file-name">{file.name}</span>
-            <span class="mono">{formatSize(file.size)}</span>
+            <span class="tnum">{formatSize(file.size)}</span>
           </p>
         {/if}
         {#if fileError}<p class="error" role="alert">{fileError}</p>{/if}
@@ -142,7 +141,7 @@
 
     {#if errorMessage}
       <Notice tone="danger" title="팝업을 추가하지 못했습니다">
-        <span class="mono">{errorMessage}</span>
+        <span class="tnum">{errorMessage}</span>
       </Notice>
     {/if}
 
@@ -165,7 +164,7 @@
     {#if previewUrl}<img class="summary-thumb" src={previewUrl} alt="" />{/if}
     <dl>
       <dt>Key</dt>
-      <dd class="mono">{key.trim()}</dd>
+      <dd class="tnum">{key.trim()}</dd>
       <dt>숨김 일수</dt>
       <dd><span class="tnum">{hiddenDays.trim()}</span>일</dd>
       <dt>이미지</dt>
@@ -414,7 +413,7 @@
     word-break: break-all;
   }
 
-  dd.mono {
+  dd.tnum {
     font-size: var(--text-xs);
     line-height: 1.9;
   }

@@ -2,15 +2,13 @@
   /**
    * Small inline tag (env, type, count). Outline by default.
    * tone: neutral | brand | attention | danger | success | info
-   * mono: render in JetBrains Mono (IDs, versions)
    */
   export let tone: 'neutral' | 'brand' | 'attention' | 'danger' | 'success' | 'info' = 'neutral';
-  export let mono = false;
   let klass = '';
   export { klass as class };
 </script>
 
-<span class="badge tone-{tone} {klass}" class:mono {...$$restProps}><slot /></span>
+<span class="badge tone-{tone} {klass}" {...$$restProps}><slot /></span>
 
 <style>
   .badge {
@@ -28,13 +26,6 @@
     color: var(--color-text-muted);
     white-space: nowrap;
     line-height: 1;
-  }
-
-  .mono {
-    font-family: var(--font-mono);
-    letter-spacing: 0;
-    text-transform: none;
-    font-size: var(--text-xs);
   }
 
   .tone-brand {

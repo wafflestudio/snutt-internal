@@ -77,8 +77,8 @@ typography:
     fontWeight: 600
     lineHeight: 1.25
     letterSpacing: "0.12em"
-  mono-id:
-    fontFamily: "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace"
+  mono:
+    fontFamily: "'JetBrains Mono', 'Pretendard Variable', Pretendard, ui-monospace, SFMono-Regular, Menlo, monospace"
     fontSize: "0.75rem"
     fontWeight: 400
     lineHeight: 1.5
@@ -201,7 +201,7 @@ components:
 - 무채색 셸과 패널, 오렌지와 앰버에 하나씩 맡긴 역할
 - 56px 행과 고정 열로 된 보드 테이블
 - 점선 세그먼트로 나뉜 68px 탑승권 띠
-- 크고 숫자 폭이 일정한 시각, ID와 코드에만 쓰는 고정폭 글꼴
+- 크고 숫자 폭이 일정한 시각, JSON에만 쓰는 고정폭 글꼴
 - 대상을 요약해 보여 주는 확인창
 
 ## Colors
@@ -271,24 +271,24 @@ components:
 
 **Display Font:** 따로 두지 않는다. 제목도 Pretendard를 쓴다.
 **Body Font:** Pretendard Variable (Pretendard, 시스템 글꼴 순으로 대체)
-**Label/Mono Font:** 라벨은 Pretendard, ID와 코드는 JetBrains Mono (ui-monospace, SFMono-Regular, Menlo 순으로 대체)
+**Label/Mono Font:** 라벨은 Pretendard, JSON 값은 JetBrains Mono (한글은 Pretendard로 표시)
 
 한 가족으로 화면 전체를 짜고 크기보다 굵기와 색으로 위계를 만든다. 단계는 10.5, 12, 13, 14, 16, 19, 22px이며 화면 폭에 따라 변하지 않는다.
 
 ### Hierarchy
 
-- **Page title** (700, 1.375rem, 1.25, -0.02em): 페이지의 h1. 컨피그 상세는 컨피그 이름이 제목이므로 고정폭 글꼴을 쓴다.
+- **Page title** (700, 1.375rem, 1.25, -0.02em): 페이지의 h1.
 - **Board time** (600, 1.1875rem, 1.25, -0.01em): 보드의 시각. 날짜는 바로 아래 12px로 붙인다.
 - **Dialog title** (700, 1rem, 1.25, -0.015em): 확인창과 추가 창의 h2. 같은 16px을 500으로 쓰면 띠 안의 입력값, 600으로 쓰면 결과 건수와 빈 상태 제목이다.
 - **Body** (400, 0.875rem, 1.5): 기본 본문과 입력값. 페이지 설명은 13px이며 최대 72ch다.
 - **Board cell** (400, 0.8125rem, 1.5): 보드 셀 값. 숫자 폭을 고정한다.
 - **Caption** (400, 0.75rem, 1.25): 힌트와 부가 정보. 오류 문구는 같은 크기에 500을 쓴다.
 - **Label** (600, 0.65625rem, 1.25, 0.12em, 대문자): 입력 라벨, 테이블 머리, 확인창 요약의 항목명, 내비 그룹명. 값의 이름표로만 쓴다.
-- **Mono ID** (400, 0.75rem): ID, 컨피그 키, JSON, 버전.
+- **Mono** (400, 0.75rem): JSON 값.
 
 ### Named Rules
 
-**The 고정폭은 데이터 Rule.** JetBrains Mono는 ID, 코드, 버전, 측정값처럼 글자 하나가 중요한 값에만 쓴다. 분위기를 내려고 쓰지 않는다.
+**The 고정폭은 JSON만 Rule.** JetBrains Mono는 JSON 값에만 쓴다. ID, 버전, 키, 시각은 본문과 같은 Pretendard에 숫자 폭만 고정한다.
 
 **The 숫자는 줄을 맞춘다 Rule.** 시각, 건수, 일수에는 `tabular-nums`를 적용해 세로로 비교할 수 있게 한다.
 
@@ -374,7 +374,7 @@ components:
 
 라벨이 항상 보이는 차분한 입력이다. 힌트와 오류는 입력 바로 아래 12px로 표시한다.
 
-- **Style:** 높이 36px, 6px 모서리, `panel` 바탕, `line` 외곽선. 라벨은 위에 6px 띄운다. Textarea는 최소 높이 96px이고 세로로만 늘어난다. ID와 코드 입력은 `mono`를 켠다.
+- **Style:** 높이 36px, 6px 모서리, `panel` 바탕, `line` 외곽선. 라벨은 위에 6px 띄운다. Textarea는 최소 높이 96px이고 세로로만 늘어난다. JSON을 입력하는 Textarea만 `mono`를 켠다.
 - **Focus:** 2px `focus` 외곽선을 1px 띄운다.
 - **Error / Disabled:** 오류는 `danger` 외곽선과 `danger-ink` 문구, 비활성은 `panel-2` 바탕과 `text-dim` 글자다.
 - **띠 안에서:** 상자를 벗고 라벨 아래 16px 500 값만 남는다. 포커스는 세그먼트 전체의 바탕과 오렌지 밑줄로 보여 준다.

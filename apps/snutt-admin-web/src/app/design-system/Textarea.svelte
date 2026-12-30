@@ -2,7 +2,7 @@
   import { uid } from './field';
 
   /**
-   * value (bind), label, required, hideLabel, hint, error, mono (JSON / code), disabled.
+   * value (bind), label, required, hideLabel, hint, error, mono (JSON only), disabled.
    * Other attributes (rows, placeholder, …) go to <textarea>.
    */
   export let value: string | undefined | null;

@@ -3,7 +3,7 @@
 
   /**
    * value (bind), label (required for a11y), required, hideLabel, hint, error (message → error state),
-   * mono (for IDs / codes / numbers), disabled. Other attributes go to <input>.
+   * disabled. Other attributes go to <input>.
    */
   export let value: string | number | undefined | null;
   export let label: string;
@@ -11,7 +11,6 @@
   export let hideLabel = false;
   export let hint: string | undefined = undefined;
   export let error: string | undefined | null = undefined;
-  export let mono = false;
   export let id: string = uid('input');
   let klass = '';
   export { klass as class };
@@ -29,7 +28,6 @@
     bind:value
     {required}
     class="control"
-    class:mono
     aria-invalid={error ? true : undefined}
     aria-describedby={describedBy}
     {...$$restProps}
@@ -82,7 +80,6 @@
   }
 
   .control::placeholder {
-    font-family: var(--font-sans);
     color: var(--color-text-dim);
   }
 
@@ -100,11 +97,6 @@
     cursor: not-allowed;
     background: var(--color-panel-2);
     color: var(--color-text-dim);
-  }
-
-  .control.mono {
-    font-family: var(--font-mono);
-    font-size: var(--text-sm);
   }
 
   .invalid .control {
@@ -144,9 +136,5 @@
 
   .bare .control:focus-visible {
     outline: none;
-  }
-
-  .bare .control.mono {
-    font-size: var(--text-md);
   }
 </style>

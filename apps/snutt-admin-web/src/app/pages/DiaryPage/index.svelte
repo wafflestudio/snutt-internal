@@ -93,7 +93,7 @@
         <td class="q-cell">
           <span class="q">{question.question}</span>
           <span class="q-short"><span class="tag">짧게</span>{question.shortQuestion}</span>
-          <span class="sub mono">{question.id}</span>
+          <span class="sub tnum">{question.id}</span>
         </td>
         <td class="a-cell">
           <ol class="answers">
@@ -138,7 +138,7 @@
               <dt>답변</dt>
               <dd>{question.answers.length}개</dd>
               <dt>ID</dt>
-              <dd class="mono">{question.id}</dd>
+              <dd class="tnum">{question.id}</dd>
             </dl>
           </ConfirmRequiredButton>
         </td>
@@ -217,7 +217,6 @@
     content: counter(answer);
     flex: none;
     width: 1.5em;
-    font-family: var(--font-mono);
     font-size: var(--text-xs);
     color: var(--color-text-dim);
   }
@@ -259,7 +258,7 @@
     word-break: break-all;
   }
 
-  dd.mono {
+  dd.tnum {
     font-size: var(--text-xs);
     line-height: 1.9;
   }

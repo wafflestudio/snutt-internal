@@ -529,9 +529,9 @@
         "displayName": "Label",
         "purpose": "입력 라벨, 테이블 머리, 요약 항목명. 대문자."
       },
-      "mono-id": {
-        "displayName": "Mono ID",
-        "purpose": "ID, 컨피그 키, JSON, 버전."
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "JSON 값."
       }
     },
     "themes": {
@@ -817,7 +817,7 @@
       "무채색 셸과 패널, 오렌지와 앰버에 하나씩 맡긴 역할",
       "56px 행과 고정 열로 된 보드 테이블",
       "점선 세그먼트로 나뉜 68px 탑승권 띠",
-      "크고 숫자 폭이 일정한 시각, ID와 코드에만 쓰는 고정폭 글꼴",
+      "크고 숫자 폭이 일정한 시각, JSON에만 쓰는 고정폭 글꼴",
       "대상을 요약해 보여 주는 확인창"
     ],
     "rules": [
@@ -837,8 +837,8 @@
         "section": "colors"
       },
       {
-        "name": "The 고정폭은 데이터 Rule",
-        "body": "JetBrains Mono는 ID, 코드, 버전, 측정값처럼 글자 하나가 중요한 값에만 쓴다. 분위기를 내려고 쓰지 않는다.",
+        "name": "The 고정폭은 JSON만 Rule",
+        "body": "JetBrains Mono는 JSON 값에만 쓴다. ID, 버전, 키, 시각은 본문과 같은 Pretendard에 숫자 폭만 고정한다.",
         "section": "typography"
       },
       {

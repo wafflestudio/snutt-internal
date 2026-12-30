@@ -187,7 +187,7 @@
 
     {#if errorMessage}
       <Notice tone="danger" title="질문을 추가하지 못했습니다">
-        <span class="mono">{errorMessage}</span>
+        <span class="tnum">{errorMessage}</span>
       </Notice>
     {/if}
 
@@ -417,7 +417,6 @@
   }
 
   .pairs li::marker {
-    font-family: var(--font-mono);
     font-size: var(--text-xs);
     color: var(--color-text-dim);
   }

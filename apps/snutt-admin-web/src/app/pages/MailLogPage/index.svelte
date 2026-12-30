@@ -109,7 +109,6 @@
         required
         label={searchBy === 'email' ? '이메일' : '아이디'}
         bind:value={keyword}
-        mono={searchBy === 'localId'}
         placeholder={searchBy === 'email' ? 'example@snu.ac.kr' : 'snuttuser'}
         autocomplete="off"
         spellcheck="false"
@@ -314,7 +313,7 @@
     border-radius: var(--radius-md);
     background: var(--color-attention-bg);
     color: var(--color-attention-ink);
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: var(--text-xs);
     white-space: pre-wrap;
     word-break: break-all;

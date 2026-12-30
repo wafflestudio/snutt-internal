@@ -97,7 +97,7 @@
             { value: 'FRIEND', label: 'FRIEND' },
           ]}
         />
-        <Input label="URL scheme" bind:value={urlScheme} mono placeholder="선택 입력" />
+        <Input label="URL scheme" bind:value={urlScheme} placeholder="선택 입력" />
       </div>
 
       <Checkbox label="푸시 알림도 보내기" bind:checked={푸시쏘기} type="checkbox" />
@@ -115,13 +115,13 @@
           <dt>푸시 알림</dt>
           <dd>{deliveryLabel}</dd>
           <dt>타입</dt>
-          <dd class="mono">{type}</dd>
+          <dd class="tnum">{type}</dd>
           <dt>제목</dt>
           <dd class:empty={!title}>{title || '비어 있음'}</dd>
           <dt>본문</dt>
           <dd class="pre" class:empty={!body}>{body || '비어 있음'}</dd>
           <dt>URL scheme</dt>
-          <dd class="mono" class:empty={!urlScheme}>{urlScheme || '없음'}</dd>
+          <dd class="tnum" class:empty={!urlScheme}>{urlScheme || '없음'}</dd>
         </dl>
 
         <ConfirmRequiredButton
@@ -143,14 +143,14 @@
             <dt>푸시 알림</dt>
             <dd>{deliveryLabel}</dd>
             <dt>타입</dt>
-            <dd class="mono">{type}</dd>
+            <dd class="tnum">{type}</dd>
             <dt>제목</dt>
             <dd>{title}</dd>
             <dt>본문</dt>
             <dd class="pre">{body}</dd>
             {#if urlScheme}
               <dt>URL scheme</dt>
-              <dd class="mono">{urlScheme}</dd>
+              <dd class="tnum">{urlScheme}</dd>
             {/if}
           </dl>
         </ConfirmRequiredButton>

@@ -5,7 +5,7 @@
 
   /**
    * Failed load. Name the problem and the recovery.
-   * title ('불러오지 못했습니다'), description, error (unknown → message shown in mono), onRetry (shows 다시 시도 button),
+   * title ('불러오지 못했습니다'), description, error (unknown → message shown), onRetry (shows 다시 시도 button),
    * retrying (button loading)
    */
   export let title = '불러오지 못했습니다';
@@ -70,7 +70,7 @@
     padding: var(--space-1) var(--space-2);
     border-radius: var(--radius-sm);
     background: var(--color-panel-2);
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: var(--text-xs);
     color: var(--color-text-muted);
     word-break: break-word;

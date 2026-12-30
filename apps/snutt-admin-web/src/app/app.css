@@ -112,13 +112,6 @@ button {
 
 /* ---------- utilities ---------- */
 
-/* times, IDs, code, measurements only — not as decoration */
-.mono {
-  font-family: var(--font-mono);
-  font-variant-ligatures: none;
-  letter-spacing: 0;
-}
-
 /* tabular numerals for any data column */
 .num,
 .tnum {
@@ -181,7 +174,7 @@ button {
  *   tr.is-muted  unknown / inactive row (neutral left rule)
  *   tr.is-link   clickable row (hover bg, cursor)
  *   td.t         big tabular time; <small> inside for the date line
- *   td.id        mono ID cell
+ *   td.id        small muted ID cell
  *   td.actions   right-aligned action cell
  *   .cell-error  amber error line under a cell value
  */
@@ -283,7 +276,6 @@ button {
 }
 
 .board-table td.id {
-  font-family: var(--font-mono);
   font-size: var(--text-xs);
   color: var(--color-text-muted);
   white-space: nowrap;

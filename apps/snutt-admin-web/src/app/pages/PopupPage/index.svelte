@@ -71,8 +71,8 @@
           </a>
         </td>
         <td>
-          <span class="key mono">{popup.key}</span>
-          <span class="sub mono">{popup.id}</span>
+          <span class="key tnum">{popup.key}</span>
+          <span class="sub tnum">{popup.id}</span>
         </td>
         <td class="tnum">{hiddenLabel(popup.hiddenDays)}</td>
         <td class="actions">
@@ -89,9 +89,9 @@
               <img class="target-thumb" src={popup.url} alt="" />
               <dl>
                 <dt>Key</dt>
-                <dd class="mono">{popup.key}</dd>
+                <dd class="tnum">{popup.key}</dd>
                 <dt>ID</dt>
-                <dd class="mono">{popup.id}</dd>
+                <dd class="tnum">{popup.id}</dd>
                 <dt>숨김 일수</dt>
                 <dd>{hiddenLabel(popup.hiddenDays)}</dd>
               </dl>
@@ -202,7 +202,7 @@
     color: var(--color-text);
   }
 
-  dd.mono {
+  dd.tnum {
     font-size: var(--text-xs);
     line-height: 1.9;
   }

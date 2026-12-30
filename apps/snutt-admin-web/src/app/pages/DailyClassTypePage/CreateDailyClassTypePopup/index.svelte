@@ -83,7 +83,7 @@
 
     {#if errorMessage}
       <Notice tone="danger" title="수업 유형을 추가하지 못했습니다">
-        <span class="mono">{errorMessage}</span>
+        <span class="tnum">{errorMessage}</span>
       </Notice>
     {/if}
 

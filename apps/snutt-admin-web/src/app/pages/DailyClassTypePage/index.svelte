@@ -94,7 +94,7 @@
                 <dt>이름</dt>
                 <dd>{dailyClassType.name}</dd>
                 <dt>ID</dt>
-                <dd class="mono">{dailyClassType.id}</dd>
+                <dd class="tnum">{dailyClassType.id}</dd>
               </dl>
             </ConfirmRequiredButton>
           {/if}
@@ -145,7 +145,7 @@
     word-break: break-all;
   }
 
-  dd.mono {
+  dd.tnum {
     font-size: var(--text-xs);
     line-height: 1.9;
   }
