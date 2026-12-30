@@ -1,54 +1,39 @@
 <script lang="ts">
-  import EmptyState from './EmptyState.svelte';
-  import ErrorState from './ErrorState.svelte';
-  import SkeletonRows from './SkeletonRows.svelte';
+  import { errorMessage } from '../errorMessage';
+  import Button from './Button.svelte';
 
   /**
-   * Gate-board table container. Uses the global .board / .board-table styles from app.css.
-   * Slots: head (<th> cells, rendered inside <thead><tr>), default (<tr> rows), empty (custom empty block)
-   * Props:
-   *   caption        accessible table name (visually hidden)
-   *   columns        number of columns (for skeleton / empty colspan)
-   *   loading        show skeleton rows instead of body
-   *   error          show ErrorState (pass the query error); onRetry for its button
-   *   empty          true → show EmptyState with emptyTitle / emptyDescription (or the "empty" slot)
-   *   maxHeight      CSS max-height for an internally scrolling board (sticky header)
+   * 표. 모양은 app.css 의 .table 에 있다.
+   * slot: head(<th>), 기본(<tr>)
+   * 불러오는 중 / 실패 / 빈 결과는 표 안의 한 줄로 보여준다.
    */
-  export let caption: string | undefined = undefined;
-  export let columns = 4;
+  export let caption: string;
+  export let columns: number;
   export let loading = false;
   export let error: unknown = undefined;
   export let onRetry: (() => void) | undefined = undefined;
   export let empty = false;
-  export let emptyTitle = '결과가 없습니다';
-  export let emptyDescription: string | undefined = undefined;
-  export let maxHeight: string | undefined = undefined;
-  let klass = '';
-  export { klass as class };
+  export let emptyText = '결과가 없습니다.';
 </script>
 
-<div class="board {klass}" style:max-height={maxHeight}>
-  <table class="board-table" aria-busy={loading || undefined}>
-    {#if caption}<caption class="visually-hidden">{caption}</caption>{/if}
-    {#if $$slots.head}
-      <thead><tr><slot name="head" /></tr></thead>
-    {/if}
+<div class="table">
+  <table aria-busy={loading || undefined}>
+    <caption class="visually-hidden">{caption}</caption>
+    <thead><tr><slot name="head" /></tr></thead>
     <tbody>
       {#if loading}
-        <SkeletonRows table rows={5} {columns} />
+        <tr><td colspan={columns} class="muted">불러오는 중</td></tr>
       {:else if error}
         <tr>
-          <td colspan={columns} class="state-cell"><ErrorState {error} {onRetry} /></td>
-        </tr>
-      {:else if empty}
-        <tr>
-          <td colspan={columns} class="state-cell">
-            {#if $$slots.empty}<slot name="empty" />{:else}<EmptyState
-                title={emptyTitle}
-                description={emptyDescription}
-              />{/if}
+          <td colspan={columns}>
+            <div class="error" role="alert">
+              <span>불러오지 못했습니다. {errorMessage(error) ?? ''}</span>
+              {#if onRetry}<Button variant="ghost" type="button" on:click={onRetry}>다시 시도</Button>{/if}
+            </div>
           </td>
         </tr>
+      {:else if empty}
+        <tr><td colspan={columns} class="muted">{emptyText}</td></tr>
       {:else}
         <slot />
       {/if}
@@ -57,8 +42,10 @@
 </div>
 
 <style>
-  .state-cell {
-    height: auto;
-    padding: 0;
+  .error {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+    color: var(--color-danger-ink);
   }
 </style>

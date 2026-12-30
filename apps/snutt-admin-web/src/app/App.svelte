@@ -76,12 +76,10 @@
     grid-template-columns: var(--shell-nav-w) minmax(0, 1fr);
     grid-template-rows: var(--shell-top-h) minmax(0, 1fr);
     height: 100vh;
-    background: var(--color-shell);
   }
 
   .top {
     grid-column: 1 / -1;
-    z-index: var(--z-index-nav);
   }
 
   .nav {
@@ -89,16 +87,14 @@
   }
 
   .main {
-    min-width: 0;
-    min-height: 0;
     overflow: auto;
-    padding: var(--space-7) var(--space-8) var(--space-12);
+    padding: var(--space-5) var(--space-6) var(--space-12);
   }
 
   .login-theme {
     position: fixed;
-    top: var(--space-4);
-    right: var(--space-4);
+    left: var(--space-5);
+    bottom: var(--space-5);
   }
 
   @media (max-width: 760px) {
@@ -108,7 +104,7 @@
     }
 
     .main {
-      padding: var(--space-5) var(--space-4) var(--space-10);
+      padding: var(--space-4);
     }
   }
 </style>

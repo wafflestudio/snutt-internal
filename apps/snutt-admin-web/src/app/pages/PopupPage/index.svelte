@@ -6,7 +6,9 @@
   import { getServiceContext } from '../../contexts/ServiceContext';
   import Button from '../../design-system/Button.svelte';
   import DataTable from '../../design-system/DataTable.svelte';
+  import Notice from '../../design-system/Notice.svelte';
   import PageHeader from '../../design-system/PageHeader.svelte';
+  import { errorMessage } from '../../errorMessage';
   import CreatePopupPopup from './CreatePopupPopup/index.svelte';
 
   export let token: Token;
@@ -22,30 +24,33 @@
     queryFn: () => popupService.getCurrentPopups(),
   });
 
+  let deleteError = '';
+
   const onClickDelete = async (id: string) => {
+    deleteError = '';
     try {
       await popupService.deletePopup({ id, token });
       queryClient.invalidateQueries({ queryKey: ['PopupService'] });
-    } catch (err) {}
+    } catch (err) {
+      deleteError = errorMessage(err) ?? '요청이 실패했습니다.';
+    }
   };
 
-  const hiddenLabel = (days: number | null | undefined) => (days === null || days === undefined ? '—' : `${days}일`);
+  const hiddenLabel = (days: number | null | undefined) => (days === null || days === undefined ? '-' : `${days}일`);
 
   $: popups = $popupQuery.data ?? [];
 </script>
 
 <div class="page">
-  <PageHeader title="팝업" description="현재 앱에 등록된 팝업을 추가하고 제거합니다.">
+  <PageHeader title="팝업">
     <svelte:fragment slot="actions">
       <Button on:click={() => (isCreatePopupOpen = true)}>팝업 추가</Button>
     </svelte:fragment>
   </PageHeader>
 
-  <div class="board-meta">
-    {#if $popupQuery.isSuccess}
-      <span class="count">{popups.length}개 팝업</span>
-    {/if}
-  </div>
+  {#if deleteError}
+    <Notice tone="danger" title="제거하지 못했습니다">{deleteError}</Notice>
+  {/if}
 
   <DataTable
     caption="현재 팝업 목록"
@@ -54,30 +59,28 @@
     error={$popupQuery.error}
     onRetry={() => $popupQuery.refetch()}
     empty={$popupQuery.isSuccess && popups.length === 0}
-    emptyTitle="등록된 팝업이 없습니다"
-    emptyDescription="‘팝업 추가’로 이미지와 key를 등록하세요."
+    emptyText="등록된 팝업이 없습니다."
   >
     <svelte:fragment slot="head">
       <th scope="col" class="col-thumb">이미지</th>
-      <th scope="col">Key</th>
-      <th scope="col" class="col-hidden">숨김 일수</th>
-      <th scope="col" class="actions">작업</th>
+      <th scope="col">key</th>
+      <th scope="col">숨김 일수</th>
+      <th scope="col" class="actions"><span class="visually-hidden">작업</span></th>
     </svelte:fragment>
     {#each popups as popup (popup.id)}
       <tr>
-        <td class="thumb-cell">
+        <td>
           <a class="thumb" href={popup.url} target="_blank" rel="noreferrer" title="원본 이미지를 새 탭에서 보기">
             <img src={popup.url} alt="{popup.key} 팝업 이미지" loading="lazy" />
           </a>
         </td>
         <td>
-          <span class="key tnum">{popup.key}</span>
-          <span class="sub tnum">{popup.id}</span>
+          <div>{popup.key}</div>
+          <div class="muted">{popup.id}</div>
         </td>
-        <td class="tnum">{hiddenLabel(popup.hiddenDays)}</td>
+        <td>{hiddenLabel(popup.hiddenDays)}</td>
         <td class="actions">
           <ConfirmRequiredButton
-            size="sm"
             variant="danger"
             confirmTitle="이 팝업을 제거할까요?"
             confirmMessage="이 작업은 되돌릴 수 없습니다."
@@ -87,11 +90,11 @@
             제거
             <div slot="summary" class="target">
               <img class="target-thumb" src={popup.url} alt="" />
-              <dl>
-                <dt>Key</dt>
-                <dd class="tnum">{popup.key}</dd>
+              <dl class="kv">
+                <dt>key</dt>
+                <dd>{popup.key}</dd>
                 <dt>ID</dt>
-                <dd class="tnum">{popup.id}</dd>
+                <dd>{popup.id}</dd>
                 <dt>숨김 일수</dt>
                 <dd>{hiddenLabel(popup.hiddenDays)}</dd>
               </dl>
@@ -109,36 +112,16 @@
 
 <style>
   .col-thumb {
-    width: 96px;
-  }
-
-  .col-hidden {
-    width: 150px;
-  }
-
-  td.thumb-cell {
-    height: auto;
+    width: 80px;
   }
 
   .thumb {
-    display: grid;
-    place-items: center;
+    display: block;
     width: 56px;
     height: 72px;
     overflow: hidden;
     border: 1px solid var(--color-line);
-    border-radius: var(--radius-sm);
-    background: var(--color-panel-2);
-    transition: border-color var(--dur-fast) var(--ease-out);
-  }
-
-  .thumb:hover {
-    border-color: var(--color-line-strong);
-  }
-
-  .thumb:focus-visible {
-    outline: var(--focus-ring-width) solid var(--color-focus);
-    outline-offset: var(--focus-ring-offset);
+    border-radius: var(--radius);
   }
 
   .thumb img {
@@ -147,25 +130,10 @@
     object-fit: contain;
   }
 
-  .key {
-    display: block;
-    font-size: var(--text-md);
-    font-weight: var(--weight-semibold);
-    color: var(--color-text);
-    word-break: break-all;
-  }
-
-  .sub {
-    display: block;
-    margin-top: 2px;
-    font-size: var(--text-xs);
-    color: var(--color-text-dim);
-  }
-
   .target {
     display: flex;
-    gap: var(--space-4);
     align-items: flex-start;
+    gap: var(--space-4);
   }
 
   .target-thumb {
@@ -174,36 +142,6 @@
     height: 64px;
     object-fit: contain;
     border: 1px solid var(--color-line);
-    border-radius: var(--radius-sm);
-    background: var(--color-panel-2);
-  }
-
-  dl {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: var(--space-1) var(--space-3);
-    min-width: 0;
-    margin: 0;
-  }
-
-  dt {
-    font-size: var(--text-2xs);
-    font-weight: var(--weight-semibold);
-    letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
-    color: var(--color-text-dim);
-    line-height: 1.9;
-  }
-
-  dd {
-    margin: 0;
-    min-width: 0;
-    word-break: break-all;
-    color: var(--color-text);
-  }
-
-  dd.tnum {
-    font-size: var(--text-xs);
-    line-height: 1.9;
+    border-radius: var(--radius);
   }
 </style>

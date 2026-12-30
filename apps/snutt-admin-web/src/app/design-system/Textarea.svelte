@@ -1,28 +1,22 @@
 <script lang="ts">
   import { uid } from './field';
 
-  /**
-   * value (bind), label, required, hideLabel, hint, error, mono (JSON only), disabled.
-   * Other attributes (rows, placeholder, …) go to <textarea>.
-   */
+  /** mono 는 JSON 입력에만 쓴다. 나머지 속성은 <textarea> 로 넘긴다. */
   export let value: string | undefined | null;
   export let label: string;
   export let required = false;
-  export let hideLabel = false;
   export let hint: string | undefined = undefined;
   export let error: string | undefined | null = undefined;
   export let mono = false;
   export let id: string = uid('textarea');
-  let klass = '';
-  export { klass as class };
 
   $: describedBy = [error ? `${id}-error` : null, hint ? `${id}-hint` : null].filter(Boolean).join(' ') || undefined;
 </script>
 
-<div class="field {klass}" class:invalid={!!error}>
-  <label for={id} class="field-label" class:visually-hidden={hideLabel}>
-    {label}{#if required}<span class="req" aria-hidden="true">*</span>{/if}
-  </label>
+<div class="field">
+  <label for={id} class="field-label"
+    >{label}{#if required}<span class="field-required" aria-hidden="true">*</span>{/if}</label
+  >
   <textarea
     {id}
     bind:value
@@ -37,90 +31,21 @@
     on:blur
     on:keydown
   />
-  {#if hint && !error}<p class="hint" id="{id}-hint">{hint}</p>{/if}
-  {#if error}<p class="error" id="{id}-error" role="alert">{error}</p>{/if}
+  {#if hint}<p class="field-hint" id="{id}-hint">{hint}</p>{/if}
+  {#if error}<p class="field-error" id="{id}-error" role="alert">{error}</p>{/if}
 </div>
 
 <style>
-  .field {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    flex: 1;
-    min-width: 0;
-  }
-
-  .field-label {
-    font-size: var(--text-2xs);
-    font-weight: var(--weight-semibold);
-    letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
-    color: var(--color-text-dim);
-    line-height: var(--leading-tight);
-  }
-
-  .req {
-    margin-left: 3px;
-    color: var(--color-brand-ink);
-  }
-
-  .control {
-    width: 100%;
-    min-height: 96px;
-    padding: var(--space-2) var(--space-3);
-    background: var(--color-panel);
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius-md);
-    color: var(--color-text);
-    font-size: var(--text-md);
+  textarea {
+    height: auto;
+    padding: 6px 10px;
     line-height: var(--leading-normal);
     resize: vertical;
-    transition: border-color var(--dur-fast) var(--ease-out);
   }
 
-  .control::placeholder {
-    color: var(--color-text-dim);
-  }
-
-  .control:hover:not(:disabled) {
-    border-color: var(--color-line-strong);
-  }
-
-  .control:focus-visible {
-    outline: var(--focus-ring-width) solid var(--color-focus);
-    outline-offset: 1px;
-    border-color: var(--color-line-strong);
-  }
-
-  .control:disabled {
-    cursor: not-allowed;
-    background: var(--color-panel-2);
-    color: var(--color-text-dim);
-  }
-
-  .control.mono {
+  .mono {
     font-family: var(--font-mono);
     font-size: var(--text-sm);
     tab-size: 2;
-  }
-
-  .invalid .control {
-    border-color: var(--color-danger);
-  }
-
-  .hint,
-  .error {
-    margin: 0;
-    font-size: var(--text-xs);
-    line-height: var(--leading-tight);
-  }
-
-  .hint {
-    color: var(--color-text-dim);
-  }
-
-  .error {
-    color: var(--color-danger-ink);
-    font-weight: var(--weight-medium);
   }
 </style>

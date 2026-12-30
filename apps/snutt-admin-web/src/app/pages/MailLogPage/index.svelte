@@ -12,13 +12,11 @@
   import { getServiceContext } from '../../contexts/ServiceContext';
   import Button from '../../design-system/Button.svelte';
   import DataTable from '../../design-system/DataTable.svelte';
-  import EmptyState from '../../design-system/EmptyState.svelte';
   import FilterBar from '../../design-system/FilterBar.svelte';
   import Input from '../../design-system/Input.svelte';
   import PageHeader from '../../design-system/PageHeader.svelte';
-  import Segment from '../../design-system/Segment.svelte';
   import Select from '../../design-system/Select.svelte';
-  import StatusCell from '../../design-system/StatusCell.svelte';
+  import Status from '../../design-system/Status.svelte';
 
   export let token: Token;
 
@@ -52,16 +50,14 @@
     openLogId = openLogId === logId ? null : logId;
   };
 
-  type CellVariant = 'ok' | 'hold' | 'warn' | 'mute';
-
-  const STATUS_VARIANT: Record<MailLogStatus, CellVariant> = {
-    SENT: 'ok',
-    FAILED: 'hold',
-    THROTTLED: 'warn',
-    PENDING: 'mute',
-    SUPPRESSED: 'mute',
-    NO_ACCOUNT: 'mute',
-    NO_EMAIL: 'mute',
+  const STATUS_TONE: Record<MailLogStatus, 'default' | 'muted' | 'warning' | 'danger'> = {
+    SENT: 'default',
+    FAILED: 'danger',
+    THROTTLED: 'warning',
+    PENDING: 'muted',
+    SUPPRESSED: 'muted',
+    NO_ACCOUNT: 'muted',
+    NO_EMAIL: 'muted',
   };
 
   const pad = (n: number) => String(n).padStart(2, '0');
@@ -82,237 +78,150 @@
 </script>
 
 <div class="page">
-  <PageHeader
-    title="메일 발송 기록"
-    description="이메일 인증·비밀번호 재설정·아이디 찾기 메일의 발송 결과를 조회합니다."
-  />
+  <PageHeader title="메일 발송 기록" />
 
   <FilterBar
-    class="filter"
     label="메일 발송 기록 조회"
+    hint={searchBy === 'email'
+      ? '최근 30일 기록만 나옵니다.'
+      : '최근 30일 기록만 나옵니다. 아이디로는 비밀번호 재설정 요청만 찾을 수 있습니다.'}
     loading={$mutation.isPending}
     disabled={!isValid}
     on:submit={onSubmit}
   >
-    <Segment width="190px">
-      <Select
-        label="검색 기준"
-        bind:value={searchBy}
-        values={[
-          { value: 'email', label: '이메일' },
-          { value: 'localId', label: '아이디' },
-        ]}
-      />
-    </Segment>
-    <Segment grow>
-      <Input
-        required
-        label={searchBy === 'email' ? '이메일' : '아이디'}
-        bind:value={keyword}
-        placeholder={searchBy === 'email' ? 'example@snu.ac.kr' : 'snuttuser'}
-        autocomplete="off"
-        spellcheck="false"
-      />
-    </Segment>
-    <Segment label="기간" width="200px">최근 30일</Segment>
+    <Select
+      label="검색 기준"
+      width="120px"
+      bind:value={searchBy}
+      values={[
+        { value: 'email', label: '이메일' },
+        { value: 'localId', label: '아이디' },
+      ]}
+    />
+    <Input
+      required
+      label={searchBy === 'email' ? '이메일' : '아이디'}
+      width="320px"
+      bind:value={keyword}
+      placeholder={searchBy === 'email' ? 'example@snu.ac.kr' : 'snuttuser'}
+      autocomplete="off"
+      spellcheck="false"
+    />
   </FilterBar>
 
-  {#if searchBy === 'localId'}
-    <p class="scope-note">아이디 검색은 아이디로 비밀번호 재설정을 요청한 기록만 찾습니다.</p>
-  {/if}
-
-  <div class="board-meta">
-    {#if $mutation.data && !$mutation.isPending}
-      <span class="count">{logs.length}건</span>
+  {#if !$mutation.isIdle}
+    {#if logs.length > 0}
+      <p class="total muted">{logs.length}건{failedCount > 0 ? `, 실패 ${failedCount}건` : ''}</p>
     {/if}
-    <span class="legend">
-      최신순 · <b>실패</b> 행은 강조됩니다
-      {#if failedCount > 0 && !$mutation.isPending}<span>· 실패 {failedCount}건</span>{/if}
-    </span>
-  </div>
 
-  <DataTable
-    caption="메일 발송 기록"
-    columns={COLUMNS}
-    loading={$mutation.isPending}
-    error={$mutation.isError ? $mutation.error ?? '알 수 없는 오류' : undefined}
-    onRetry={lastQuery ? onRetry : undefined}
-    empty={!$mutation.isPending && !$mutation.isError && logs.length === 0}
-  >
-    <svelte:fragment slot="head">
-      <th scope="col" class="col-time">요청 시각</th>
-      <th scope="col" class="col-type">종류</th>
-      <th scope="col" class="col-status">결과</th>
-      <th scope="col">이메일</th>
-      <th scope="col" class="col-id">요청 아이디</th>
-      <th scope="col">제목</th>
-      <th scope="col" class="actions col-detail">내용</th>
-    </svelte:fragment>
+    <DataTable
+      caption="메일 발송 기록"
+      columns={COLUMNS}
+      loading={$mutation.isPending}
+      error={$mutation.isError ? $mutation.error ?? '알 수 없는 오류' : undefined}
+      onRetry={lastQuery ? onRetry : undefined}
+      empty={logs.length === 0}
+      emptyText="최근 30일 기록이 없습니다. 대소문자와 오타를 확인하세요."
+    >
+      <svelte:fragment slot="head">
+        <th scope="col">요청 시각</th>
+        <th scope="col">종류</th>
+        <th scope="col">결과</th>
+        <th scope="col">이메일</th>
+        <th scope="col">요청 아이디</th>
+        <th scope="col">제목</th>
+        <th scope="col" class="actions">내용</th>
+      </svelte:fragment>
 
-    <svelte:fragment slot="empty">
-      {#if $mutation.data}
-        <EmptyState
-          title="최근 30일간 기록이 없습니다"
-          description="이메일 대소문자와 오타를 확인하세요. 아이디 검색이라면 이메일 기준으로도 조회해 보세요."
-        />
-      {:else}
-        <EmptyState
-          icon="search"
-          title="이메일 또는 아이디로 조회하세요"
-          description="최근 30일간의 이메일 인증·비밀번호 재설정·아이디 찾기 요청 기록이 최신순으로 표시됩니다."
-        />
-      {/if}
-    </svelte:fragment>
-
-    {#each logs as log (log.id)}
-      {@const open = openLogId === log.id}
-      <tr class:is-held={log.status === 'FAILED'} class:is-muted={log.status === 'PENDING'}>
-        <td class="t">
-          {formatTime(log.createdAt)}<small>{formatDay(log.createdAt)}</small>
-        </td>
-        <td class="nowrap">{MAIL_LOG_TYPE_LABEL[log.type]}</td>
-        <td>
-          <StatusCell variant={STATUS_VARIANT[log.status]}>{MAIL_LOG_STATUS_LABEL[log.status]}</StatusCell>
-        </td>
-        <td class="mail">
-          <span class="addr">{log.email ?? '-'}</span>
-          {#if log.errorMessage}
-            <span class="cell-error clamp" title={log.errorMessage}>{log.errorMessage}</span>
-          {/if}
-        </td>
-        <td class="id">{log.requestedLocalId ?? '-'}</td>
-        <td class="subject">{log.subject ?? '-'}</td>
-        <td class="actions">
-          {#if hasDetail(log)}
-            <Button
-              variant="ghost"
-              size="sm"
-              type="button"
-              aria-expanded={open}
-              aria-controls="mail-log-detail-{log.id}"
-              on:click={() => toggleLog(log.id)}
-            >
-              {open ? '닫기' : '본문 보기'}
-            </Button>
-          {:else}
-            <span class="dim">-</span>
-          {/if}
-        </td>
-      </tr>
-      {#if open}
-        <tr class="detail-row" id="mail-log-detail-{log.id}">
-          <td colspan={COLUMNS}>
-            <div class="detail">
-              {#if log.errorMessage}
-                <div class="detail-block">
-                  <span class="label">에러 메시지</span>
-                  <pre class="error-text">{log.errorMessage}</pre>
-                </div>
-              {/if}
-              {#if log.body}
-                <div class="detail-block">
-                  <span class="label">메일 본문</span>
-                  <iframe
-                    title="메일 본문: {log.subject ?? MAIL_LOG_TYPE_LABEL[log.type]}"
-                    sandbox=""
-                    srcdoc={log.body}
-                  />
-                </div>
-              {/if}
-            </div>
+      {#each logs as log (log.id)}
+        {@const open = openLogId === log.id}
+        <tr>
+          <td class="nowrap">{formatDay(log.createdAt)} {formatTime(log.createdAt)}</td>
+          <td class="nowrap">{MAIL_LOG_TYPE_LABEL[log.type]}</td>
+          <td><Status tone={STATUS_TONE[log.status]}>{MAIL_LOG_STATUS_LABEL[log.status]}</Status></td>
+          <td>
+            {log.email ?? '-'}
+            {#if log.errorMessage}
+              <span class="error-summary" title={log.errorMessage}>{log.errorMessage}</span>
+            {/if}
+          </td>
+          <td>{log.requestedLocalId ?? '-'}</td>
+          <td>{log.subject ?? '-'}</td>
+          <td class="actions">
+            {#if hasDetail(log)}
+              <Button
+                variant="ghost"
+                type="button"
+                aria-expanded={open}
+                aria-controls="mail-log-detail-{log.id}"
+                on:click={() => toggleLog(log.id)}
+              >
+                {open ? '닫기' : '보기'}
+              </Button>
+            {:else}
+              <span class="muted">-</span>
+            {/if}
           </td>
         </tr>
-      {/if}
-    {/each}
-  </DataTable>
+        {#if open}
+          <tr id="mail-log-detail-{log.id}">
+            <td colspan={COLUMNS}>
+              <div class="detail">
+                {#if log.errorMessage}
+                  <div class="field">
+                    <span class="field-label">에러 메시지</span>
+                    <pre>{log.errorMessage}</pre>
+                  </div>
+                {/if}
+                {#if log.body}
+                  <div class="field">
+                    <span class="field-label">메일 본문</span>
+                    <iframe
+                      title="메일 본문: {log.subject ?? MAIL_LOG_TYPE_LABEL[log.type]}"
+                      sandbox=""
+                      srcdoc={log.body}
+                    />
+                  </div>
+                {/if}
+              </div>
+            </td>
+          </tr>
+        {/if}
+      {/each}
+    </DataTable>
+  {/if}
 </div>
 
 <style>
-  .page {
-    display: flex;
-    flex-direction: column;
+  .total {
+    margin-bottom: var(--space-2);
+    font-size: var(--text-sm);
   }
 
-  .page :global(.filter) {
-    margin-top: var(--space-5);
-  }
-
-  .scope-note {
-    margin-top: var(--space-2);
-    font-size: var(--text-xs);
-    color: var(--color-text-dim);
-  }
-
-  .col-time {
-    width: 150px;
-  }
-
-  .col-type {
-    width: 136px;
-  }
-
-  .col-status {
-    width: 128px;
-  }
-
-  .col-id {
-    width: 150px;
-  }
-
-  .col-detail {
-    width: 112px;
-  }
-
-  td.mail {
-    max-width: 280px;
-  }
-
-  .addr {
-    display: block;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    color: var(--color-text-muted);
-  }
-
-  .clamp {
+  .error-summary {
     display: -webkit-box;
+    max-width: 280px;
     overflow: hidden;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     line-clamp: 2;
-    word-break: break-word;
-  }
-
-  td.subject {
-    min-width: 180px;
-  }
-
-  .detail-row td {
-    height: auto;
-    padding: var(--space-4) var(--space-4) var(--space-5);
-    background: var(--color-panel-2);
+    overflow-wrap: anywhere;
+    font-size: var(--text-xs);
+    color: var(--color-danger-ink);
   }
 
   .detail {
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
+    padding: var(--space-2) 0;
   }
 
-  .detail-block {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-  }
-
-  .error-text {
+  pre {
     margin: 0;
     padding: var(--space-3);
-    border: 1px solid var(--color-attention);
-    border-radius: var(--radius-md);
-    background: var(--color-attention-bg);
-    color: var(--color-attention-ink);
+    border-radius: var(--radius);
+    background: var(--color-bg-subtle);
     font-family: var(--font-sans);
     font-size: var(--text-xs);
     white-space: pre-wrap;
@@ -324,7 +233,7 @@
     width: 100%;
     height: 360px;
     border: 1px solid var(--color-line);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius);
     background: white;
   }
 </style>

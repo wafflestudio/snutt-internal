@@ -20,8 +20,7 @@
 </script>
 
 <nav class="side-nav" aria-label="관리 메뉴">
-  <p class="group-label" id="nav-group-manage">관리</p>
-  <ul bind:this={list} aria-labelledby="nav-group-manage">
+  <ul bind:this={list}>
     {#each NAV_SECTIONS as section (section.href)}
       {@const active = isSectionActive($location.pathname, section.href)}
       <li>
@@ -44,52 +43,31 @@
     display: flex;
     flex-direction: column;
     height: 100%;
-    padding: var(--space-5) var(--space-3) var(--space-3);
+    padding: var(--space-3) var(--space-2);
     border-right: 1px solid var(--color-line);
-    background: var(--color-shell);
+    background: var(--color-bg-side);
     overflow-y: auto;
-  }
-
-  .group-label {
-    padding: 0 var(--space-3) 10px;
-    font-size: var(--text-2xs);
-    font-weight: var(--weight-semibold);
-    letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
-    color: var(--color-text-dim);
   }
 
   ul {
     margin: 0;
     padding: 0;
     list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
   }
 
   .side-nav :global(.nav-item) {
     display: block;
-    padding: 9px var(--space-3);
-    border-left: 3px solid transparent;
-    border-radius: 0 var(--radius-md) var(--radius-md) 0;
-    font-size: var(--text-md);
-    color: var(--color-text-muted);
-    transition:
-      background-color var(--dur-fast) var(--ease-out),
-      color var(--dur-fast) var(--ease-out),
-      border-color var(--dur-fast) var(--ease-out);
+    padding: 6px 10px;
+    border-radius: var(--radius);
+    white-space: nowrap;
   }
 
   .side-nav :global(.nav-item:hover) {
-    color: var(--color-text);
-    background: var(--color-panel);
+    background: var(--color-bg-hover);
   }
 
   .side-nav :global(.nav-item.active) {
-    color: var(--color-text);
-    background: var(--color-panel);
-    border-left-color: var(--color-brand);
+    background: var(--color-bg-hover);
     font-weight: var(--weight-semibold);
   }
 
@@ -99,49 +77,32 @@
 
   .footer {
     margin-top: auto;
-    padding-top: var(--space-4);
+    padding: var(--space-3) 10px 0;
   }
 
-  /* narrow: one scrollable row under the top bar */
+  /* 좁은 화면: 상단 바 아래 가로 스크롤 한 줄 */
   @media (max-width: 760px) {
     .side-nav {
       flex-direction: row;
       align-items: center;
-      gap: var(--space-2);
       height: auto;
-      padding: 0 var(--space-3);
+      padding: var(--space-1) var(--space-2);
       border-right: 0;
       border-bottom: 1px solid var(--color-line);
       overflow: visible;
     }
 
-    .group-label {
-      display: none;
-    }
-
     ul {
       flex: 1;
+      display: flex;
       min-width: 0;
-      flex-direction: row;
       overflow-x: auto;
-    }
-
-    .side-nav :global(.nav-item) {
-      padding: var(--space-3);
-      border-left: 0;
-      border-bottom: 3px solid transparent;
-      border-radius: 0;
-      white-space: nowrap;
-    }
-
-    .side-nav :global(.nav-item.active) {
-      border-bottom-color: var(--color-brand);
     }
 
     .footer {
       flex: none;
       margin: 0;
-      padding: 0;
+      padding: 0 10px;
     }
   }
 </style>

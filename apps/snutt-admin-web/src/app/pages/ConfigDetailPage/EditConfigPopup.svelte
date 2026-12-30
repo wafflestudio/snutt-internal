@@ -1,13 +1,12 @@
 <script lang="ts">
   import { useQueryClient } from '@tanstack/svelte-query';
-  import { onMount } from 'svelte';
 
   import type { Token } from '../../../entities/Auth';
   import type { AdminConfig, AdminConfigUpdate } from '../../../entities/Config';
   import ConfirmPopup from '../../components/ConfirmPopup.svelte';
   import { getServiceContext } from '../../contexts/ServiceContext';
   import Button from '../../design-system/Button.svelte';
-  import Icon from '../../design-system/Icon.svelte';
+  import Dialog from '../../design-system/Dialog.svelte';
   import Input from '../../design-system/Input.svelte';
   import Notice from '../../design-system/Notice.svelte';
   import Textarea from '../../design-system/Textarea.svelte';
@@ -26,7 +25,6 @@
 
   const pretty = (value: unknown) => JSON.stringify(value, null, 2);
 
-  let dialog: HTMLDialogElement | undefined;
   let valueText = pretty(config.value);
   let minVersion = config.minVersion ?? '';
   let maxVersion = config.maxVersion ?? '';
@@ -77,67 +75,50 @@
       submitting = false;
     }
   };
-
-  const onCancel = (e: Event) => {
-    if (submitting) e.preventDefault();
-  };
-
-  onMount(() => dialog?.showModal());
 </script>
 
-<dialog bind:this={dialog} class="edit" aria-labelledby="edit-config-title" on:cancel={onCancel} on:close={onClose}>
-  <form class="panel" on:submit|preventDefault={onClickReview} novalidate>
-    <header class="head">
-      <div>
-        <h2 id="edit-config-title">컨피그 수정</h2>
-        <p class="desc"><span class="tnum">{configName}</span> · {config.osType} · 조건 ID {config.id}</p>
-      </div>
-      <button type="button" class="close" aria-label="닫기" on:click={onClose} disabled={submitting}>
-        <Icon name="close" size={18} />
-      </button>
-    </header>
+<Dialog title="컨피그 수정" width="720px" busy={submitting} {onClose} on:submit={onClickReview}>
+  <p class="target muted">{configName}, {config.osType}, 조건 ID {config.id}</p>
 
-    <div class="versions">
-      <Input
-        label="최소 버전"
-        autocomplete="off"
-        placeholder="제한 없음"
-        error={minError}
-        disabled={submitting}
-        bind:value={minVersion}
-      />
-      <Input
-        label="최대 버전"
-        autocomplete="off"
-        placeholder="제한 없음"
-        error={maxError}
-        disabled={submitting}
-        bind:value={maxVersion}
-      />
-    </div>
-
-    <Textarea
-      required
-      label="값 (JSON)"
-      mono
-      rows={14}
-      spellcheck="false"
-      error={valueError}
+  <div class="versions">
+    <Input
+      label="최소 버전"
+      autocomplete="off"
+      placeholder="제한 없음"
+      error={minError}
       disabled={submitting}
-      bind:value={valueText}
+      bind:value={minVersion}
     />
+    <Input
+      label="최대 버전"
+      autocomplete="off"
+      placeholder="제한 없음"
+      error={maxError}
+      disabled={submitting}
+      bind:value={maxVersion}
+    />
+  </div>
 
-    {#if submitError}
-      <Notice tone="danger" title="저장하지 못했습니다">{submitError}</Notice>
-    {/if}
+  <Textarea
+    required
+    label="값 (JSON)"
+    mono
+    rows={14}
+    spellcheck="false"
+    error={valueError}
+    disabled={submitting}
+    bind:value={valueText}
+  />
 
-    <footer class="buttons">
-      <span class="state" class:changed={isDirty}>{isDirty ? '저장하지 않은 변경이 있습니다' : '변경 없음'}</span>
-      <Button type="button" variant="third" on:click={onClose} disabled={submitting}>취소</Button>
-      <Button type="submit" loading={submitting} disabled={!isValid || !isDirty}>변경 내용 확인</Button>
-    </footer>
-  </form>
-</dialog>
+  {#if submitError}
+    <Notice tone="danger" title="저장하지 못했습니다">{submitError}</Notice>
+  {/if}
+
+  <svelte:fragment slot="footer">
+    <Button type="button" variant="third" on:click={onClose} disabled={submitting}>취소</Button>
+    <Button type="submit" loading={submitting} disabled={!isValid || !isDirty}>변경 내용 확인</Button>
+  </svelte:fragment>
+</Dialog>
 
 <ConfirmPopup
   bind:isOpen={isConfirmOpen}
@@ -148,16 +129,18 @@
   cancelLabel="돌아가서 수정"
   onConfirm={onClickSave}
 >
-  <dl class="summary">
+  <dl class="kv">
     <dt>컨피그</dt>
-    <dd class="tnum">{configName}</dd>
-    <dt>OS · ID</dt>
-    <dd>{config.osType} · <span class="tnum">{config.id}</span></dd>
+    <dd>{configName}</dd>
+    <dt>OS</dt>
+    <dd>{config.osType}</dd>
+    <dt>조건 ID</dt>
+    <dd class="tnum">{config.id}</dd>
     <dt>버전</dt>
     <dd class="tnum">
       {#if versionChanged}
-        <span class="before">{range(config)}</span>
-        <span class="after">{range(update)}</span>
+        <div><span class="muted">변경 전</span> {range(config)}</div>
+        <div><span class="muted">변경 후</span> {range(update)}</div>
       {:else}
         {range(config)}
       {/if}
@@ -165,10 +148,10 @@
     <dt>값</dt>
     <dd>
       {#if valueChanged}
-        <span class="cap">변경 전</span>
+        <span class="muted">변경 전</span>
         <pre>{pretty(config.value)}</pre>
-        <span class="cap">변경 후</span>
-        <pre class="after-value">{pretty(update.value)}</pre>
+        <span class="muted">변경 후</span>
+        <pre>{pretty(update.value)}</pre>
       {:else}
         변경 없음
       {/if}
@@ -177,69 +160,9 @@
 </ConfirmPopup>
 
 <style>
-  dialog.edit {
-    width: min(720px, calc(100vw - 32px));
-    max-height: calc(100vh - 48px);
-    padding: 0;
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius-lg);
-    background: var(--color-panel);
-    color: var(--color-text);
-    box-shadow: var(--shadow-pop);
-  }
-
-  dialog.edit::backdrop {
-    background: var(--color-overlay);
-  }
-
-  .panel {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-5);
-    padding: var(--space-6);
-  }
-
-  .head {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: var(--space-4);
-  }
-
-  h2 {
-    font-size: var(--text-lg);
-    font-weight: var(--weight-bold);
-    line-height: var(--leading-tight);
-  }
-
-  .desc {
-    margin-top: var(--space-1);
+  .target {
+    margin-top: calc(-1 * var(--space-3));
     font-size: var(--text-sm);
-    color: var(--color-text-muted);
-    word-break: break-all;
-  }
-
-  .close {
-    display: grid;
-    place-items: center;
-    flex: none;
-    width: 32px;
-    height: 32px;
-    border: 1px solid transparent;
-    border-radius: var(--radius-md);
-    background: none;
-    color: var(--color-text-muted);
-    cursor: pointer;
-  }
-
-  .close:hover:not(:disabled) {
-    background: var(--color-panel-hover);
-    color: var(--color-text);
-  }
-
-  .close:focus-visible {
-    outline: var(--focus-ring-width) solid var(--color-focus);
-    outline-offset: var(--focus-ring-offset);
   }
 
   .versions {
@@ -248,83 +171,18 @@
     gap: var(--space-4);
   }
 
-  .buttons {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: flex-end;
-    gap: var(--space-2);
-    padding-top: var(--space-5);
-    border-top: 1px dashed var(--color-line);
-  }
-
-  .state {
-    margin-right: auto;
-    font-size: var(--text-sm);
-    color: var(--color-text-dim);
-  }
-
-  .state.changed {
-    color: var(--color-attention-ink);
-  }
-
-  .summary {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: var(--space-2) var(--space-3);
-    margin: 0;
-  }
-
-  dt {
-    font-size: var(--text-2xs);
-    font-weight: var(--weight-semibold);
-    letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
-    color: var(--color-text-dim);
-    line-height: 1.9;
-  }
-
-  dd {
-    margin: 0;
-    min-width: 0;
-    word-break: break-all;
-  }
-
-  .before,
-  .after {
-    display: block;
-  }
-
-  .before {
-    color: var(--color-text-dim);
-    text-decoration: line-through;
-  }
-
-  .after {
-    color: var(--color-attention-ink);
-  }
-
-  .cap {
-    display: block;
-    font-size: var(--text-xs);
-    color: var(--color-text-dim);
-  }
-
   pre {
-    margin: var(--space-1) 0 var(--space-3);
+    margin: var(--space-1) 0 var(--space-2);
     max-height: 160px;
     overflow: auto;
     padding: var(--space-2);
-    border: 1px solid var(--color-line-2);
-    border-radius: var(--radius-sm);
+    background: var(--color-bg-subtle);
+    border-radius: var(--radius);
     font-family: var(--font-mono);
     font-size: var(--text-xs);
-    line-height: 1.6;
-    white-space: pre;
   }
 
-  pre.after-value {
+  pre:last-child {
     margin-bottom: 0;
-    border-color: var(--color-attention);
   }
 </style>

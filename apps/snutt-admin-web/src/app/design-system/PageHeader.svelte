@@ -1,54 +1,40 @@
 <script lang="ts">
-  /**
-   * Page title block. h1 (22px) + one-line description, actions slot on the right.
-   * Slots: default (extra content under the description), actions
-   */
+  /** description 은 제목만으로 알 수 없는 사실이 있을 때만 쓴다. */
   export let title: string;
   export let description: string | undefined = undefined;
 </script>
 
-<header class="page-header">
-  <div class="text">
+<header>
+  <div class="row">
     <h1>{title}</h1>
-    {#if description}<p class="desc">{description}</p>{/if}
-    <slot />
+    <slot name="actions" />
   </div>
-  {#if $$slots.actions}
-    <div class="actions"><slot name="actions" /></div>
-  {/if}
+  {#if description}<p>{description}</p>{/if}
 </header>
 
 <style>
-  .page-header {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: var(--space-6);
-    flex-wrap: wrap;
+  header {
+    margin-bottom: var(--space-5);
   }
 
-  .text {
-    min-width: 0;
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    min-height: var(--control-h);
   }
 
   h1 {
-    font-size: var(--text-2xl);
-    font-weight: var(--weight-bold);
-    letter-spacing: -0.02em;
+    min-width: 0;
+    font-size: var(--text-xl);
+    font-weight: var(--weight-semibold);
     line-height: var(--leading-tight);
-    color: var(--color-text);
+    overflow-wrap: anywhere;
   }
 
-  .desc {
-    margin-top: var(--space-1);
+  p {
     font-size: var(--text-sm);
     color: var(--color-text-muted);
-    max-width: 72ch;
-  }
-
-  .actions {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
   }
 </style>
