@@ -7,7 +7,6 @@
   import { Route, Router } from 'svelte-routing';
 
   import type { Token } from '../entities/Auth';
-  import Header from './components/Header.svelte';
   import SideNav from './components/SideNav.svelte';
   import ThemeToggle from './components/ThemeToggle.svelte';
   import { getServiceContext } from './contexts/ServiceContext';
@@ -42,12 +41,7 @@
   {#if token}
     <Router>
       <div class="shell">
-        <div class="top"><Header {onLogout} /></div>
-        <div class="nav">
-          <SideNav>
-            <svelte:fragment slot="footer"><ThemeToggle /></svelte:fragment>
-          </SideNav>
-        </div>
+        <div class="nav"><SideNav {onLogout} /></div>
         <main class="main">
           <Route path="/"><HomePage /></Route>
           <Route path="/config"><ConfigPage /></Route>
@@ -74,12 +68,8 @@
   .shell {
     display: grid;
     grid-template-columns: var(--shell-nav-w) minmax(0, 1fr);
-    grid-template-rows: var(--shell-top-h) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
     height: 100vh;
-  }
-
-  .top {
-    grid-column: 1 / -1;
   }
 
   .nav {
@@ -88,7 +78,7 @@
 
   .main {
     overflow: auto;
-    padding: var(--space-5) var(--space-6) var(--space-12);
+    padding: var(--space-10) var(--space-12) 80px;
   }
 
   .login-theme {
@@ -100,11 +90,11 @@
   @media (max-width: 760px) {
     .shell {
       grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: var(--shell-top-h) auto minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr);
     }
 
     .main {
-      padding: var(--space-4);
+      padding: var(--space-5) var(--space-4) var(--space-12);
     }
   }
 </style>

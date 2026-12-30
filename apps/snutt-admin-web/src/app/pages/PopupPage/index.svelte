@@ -5,7 +5,7 @@
   import ConfirmRequiredButton from '../../components/ConfirmRequiredButton.svelte';
   import { getServiceContext } from '../../contexts/ServiceContext';
   import Button from '../../design-system/Button.svelte';
-  import DataTable from '../../design-system/DataTable.svelte';
+  import ListState from '../../design-system/ListState.svelte';
   import Notice from '../../design-system/Notice.svelte';
   import PageHeader from '../../design-system/PageHeader.svelte';
   import { errorMessage } from '../../errorMessage';
@@ -52,34 +52,24 @@
     <Notice tone="danger" title="제거하지 못했습니다">{deleteError}</Notice>
   {/if}
 
-  <DataTable
-    caption="현재 팝업 목록"
-    columns={4}
+  <ListState
     loading={$popupQuery.isLoading}
     error={$popupQuery.error}
     onRetry={() => $popupQuery.refetch()}
     empty={$popupQuery.isSuccess && popups.length === 0}
-    emptyText="등록된 팝업이 없습니다."
+    emptyText="지금 앱에 뜨는 팝업이 없습니다."
   >
-    <svelte:fragment slot="head">
-      <th scope="col" class="col-thumb">이미지</th>
-      <th scope="col">key</th>
-      <th scope="col">숨김 일수</th>
-      <th scope="col" class="actions"><span class="visually-hidden">작업</span></th>
-    </svelte:fragment>
-    {#each popups as popup (popup.id)}
-      <tr>
-        <td>
-          <a class="thumb" href={popup.url} target="_blank" rel="noreferrer" title="원본 이미지를 새 탭에서 보기">
+    <ul class="rows">
+      {#each popups as popup (popup.id)}
+        <li>
+          <a class="image" href={popup.url} target="_blank" rel="noreferrer" title="원본 이미지를 새 탭에서 보기">
             <img src={popup.url} alt="{popup.key} 팝업 이미지" loading="lazy" />
           </a>
-        </td>
-        <td>
-          <div>{popup.key}</div>
-          <div class="muted">{popup.id}</div>
-        </td>
-        <td>{hiddenLabel(popup.hiddenDays)}</td>
-        <td class="actions">
+          <div class="text">
+            <p class="key">{popup.key}</p>
+            <p class="muted id">{popup.id}</p>
+          </div>
+          <span class="muted days">숨김 일수 {hiddenLabel(popup.hiddenDays)}</span>
           <ConfirmRequiredButton
             variant="danger"
             confirmTitle="이 팝업을 제거할까요?"
@@ -100,10 +90,10 @@
               </dl>
             </div>
           </ConfirmRequiredButton>
-        </td>
-      </tr>
-    {/each}
-  </DataTable>
+        </li>
+      {/each}
+    </ul>
+  </ListState>
 
   {#if isCreatePopupOpen}
     <CreatePopupPopup {token} onClose={() => (isCreatePopupOpen = false)} />
@@ -111,37 +101,72 @@
 </div>
 
 <style>
-  .col-thumb {
-    width: 80px;
+  li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding: 10px var(--space-5) 10px 10px;
   }
 
-  .thumb {
-    display: block;
-    width: 56px;
-    height: 72px;
-    overflow: hidden;
-    border: 1px solid var(--color-line);
+  .image {
+    flex: none;
+    width: 48px;
+    height: 60px;
+    padding: 4px;
     border-radius: var(--radius);
+    background: var(--color-bg-subtle);
+    transition: background-color 0.15s;
   }
 
-  .thumb img {
+  .image:hover {
+    background: var(--color-bg-hover);
+  }
+
+  .image img {
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: contain;
   }
 
+  .text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .key {
+    font-weight: var(--weight-semibold);
+    overflow-wrap: anywhere;
+  }
+
+  .id {
+    font-size: var(--text-xs);
+    overflow-wrap: anywhere;
+  }
+
+  .days {
+    margin-right: var(--space-4);
+    font-size: var(--text-sm);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 760px) {
+    .days {
+      margin-right: 0;
+    }
+  }
+
   .target {
     display: flex;
     align-items: flex-start;
-    gap: var(--space-4);
+    gap: var(--space-5);
   }
 
   .target-thumb {
     flex: none;
-    width: 48px;
-    height: 64px;
+    width: 72px;
+    max-height: 96px;
     object-fit: contain;
-    border: 1px solid var(--color-line);
     border-radius: var(--radius);
   }
 </style>

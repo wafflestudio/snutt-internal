@@ -43,7 +43,7 @@
 </script>
 
 <div class="page">
-  <PageHeader title="Daily Class Type">
+  <PageHeader title="수업 유형">
     <svelte:fragment slot="actions">
       <Button on:click={() => (isCreateQuestionOpen = true)}>유형 추가</Button>
     </svelte:fragment>
@@ -54,7 +54,7 @@
   {/if}
 
   <DataTable
-    caption="Daily Class Type 목록"
+    caption="수업 유형 목록"
     columns={4}
     loading={$dailyClassTypesQuery.isLoading}
     error={$dailyClassTypesQuery.error}

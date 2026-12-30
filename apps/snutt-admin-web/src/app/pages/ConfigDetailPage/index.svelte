@@ -11,6 +11,7 @@
   import Notice from '../../design-system/Notice.svelte';
   import PageHeader from '../../design-system/PageHeader.svelte';
   import { errorMessage } from '../../errorMessage';
+  import { versionRange } from './configForm';
   import EditConfigPopup from './EditConfigPopup.svelte';
 
   export let configName: string;
@@ -45,8 +46,6 @@
   };
 
   const pretty = (data: unknown) => JSON.stringify(data, null, 2);
-
-  const range = (c: AdminConfig) => `${c.minVersion ?? '처음'} ~ ${c.maxVersion ?? '끝'}`;
 
   // ids are per OS: keep the same version range of each OS next to each other
   $: configs = [...($query.data ?? [])].sort((a, b) => b.id - a.id);
@@ -94,7 +93,7 @@
       <tr>
         <td class="muted">{adminConfig.id}</td>
         <td>{adminConfig.osType}</td>
-        <td class="nowrap">{range(adminConfig)}</td>
+        <td class="nowrap">{versionRange(adminConfig)}</td>
         <td>
           <pre class="json">{pretty(adminConfig.value)}</pre>
         </td>
@@ -125,7 +124,7 @@
               <dt>OS</dt>
               <dd>{adminConfig.osType}</dd>
               <dt>버전</dt>
-              <dd class="tnum">{range(adminConfig)}</dd>
+              <dd class="tnum">{versionRange(adminConfig)}</dd>
               <dt>값</dt>
               <dd class="clip">{JSON.stringify(adminConfig.value)}</dd>
             </dl>

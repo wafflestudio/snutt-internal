@@ -9,7 +9,7 @@
   import Input from '../../design-system/Input.svelte';
   import Link from '../../design-system/Link.svelte';
   import PageHeader from '../../design-system/PageHeader.svelte';
-  import Select from '../../design-system/Select.svelte';
+  import Segment from '../../design-system/Segment.svelte';
 
   const { configService } = getServiceContext();
 
@@ -57,11 +57,13 @@
     hint={versionValid ? undefined : '버전을 숫자로 입력하세요.'}
     on:submit={() => $query.refetch()}
   >
-    <Select
-      bind:value={os}
-      values={['android', 'ios'].map((item) => ({ value: item, label: item }))}
+    <Segment
       label="OS"
-      width="120px"
+      bind:value={os}
+      options={[
+        { value: 'android', label: 'Android' },
+        { value: 'ios', label: 'iOS' },
+      ]}
     />
     <Input label="Major" bind:value={version1} type="number" min="1" max="3" step="1" width="72px" />
     <Input label="Minor" bind:value={version2} type="number" min="0" step="1" width="72px" />
@@ -84,7 +86,7 @@
       </svelte:fragment>
       {#each entries as [key, value] (key)}
         <tr on:click={(e) => onClickRow(e, key)}>
-          <td class="name"><Link href={`/config/${key}`}>{key}</Link></td>
+          <td class="name"><Link variant="plain" href={`/config/${key}`}>{key}</Link></td>
           <td><code class="value">{preview(value)}</code></td>
         </tr>
       {/each}
@@ -101,7 +103,12 @@
     cursor: pointer;
   }
 
+  tr:hover {
+    background: var(--color-bg-subtle);
+  }
+
   .name {
+    font-weight: var(--weight-semibold);
     word-break: break-all;
   }
 
@@ -112,6 +119,7 @@
     line-clamp: 3;
     overflow: hidden;
     min-width: 240px;
+    color: var(--color-text-muted);
     font-family: var(--font-mono);
     font-size: var(--text-xs);
     word-break: break-all;

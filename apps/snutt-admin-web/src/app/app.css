@@ -82,7 +82,7 @@ textarea {
 
 /* 페이지 루트. 메뉴를 옮겨도 폭이 바뀌지 않게 여기서만 정한다 */
 .page {
-  max-width: 1280px;
+  max-width: 1040px;
 }
 
 .page > .notice {
@@ -94,7 +94,7 @@ textarea {
 .field {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: 6px;
   min-width: 0;
 }
 
@@ -125,9 +125,10 @@ textarea {
 .control {
   width: 100%;
   height: var(--control-h);
-  padding: 0 10px;
+  padding: 0 12px;
   background: var(--color-bg-input);
   border: 1px solid var(--color-line-strong);
+  transition: border-color 0.15s;
   border-radius: var(--radius);
   font-size: var(--text-md);
 }
@@ -137,7 +138,9 @@ textarea {
 }
 
 .control:focus-visible {
+  outline: 1px solid var(--color-brand);
   outline-offset: 0;
+  border-color: var(--color-brand);
 }
 
 .control:disabled {
@@ -155,9 +158,9 @@ textarea {
 .kv {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
-  gap: var(--space-1) var(--space-4);
+  gap: 10px var(--space-5);
   margin: 0;
-  font-size: var(--text-sm);
+  font-size: var(--text-md);
 }
 
 .kv dt {
@@ -177,36 +180,45 @@ textarea {
 .table {
   position: relative; /* 머리글의 .visually-hidden 이 페이지 폭을 넘기지 않게 */
   overflow-x: auto;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
 }
 
 .table table {
   width: 100%;
   border-collapse: collapse;
-  font-size: var(--text-sm);
+  font-size: var(--text-md);
   font-variant-numeric: tabular-nums;
 }
 
 .table th,
 .table td {
-  padding: var(--space-2) var(--space-6) var(--space-2) 0;
+  padding: 14px var(--space-3);
   text-align: left;
   vertical-align: top;
 }
 
+.table th:first-child,
+.table td:first-child {
+  padding-left: var(--space-5);
+}
+
 .table th:last-child,
 .table td:last-child {
-  padding-right: 0;
+  padding-right: var(--space-5);
 }
 
 .table th {
-  border-bottom: 1px solid var(--color-line-strong);
+  padding-block: 10px;
+  background: var(--color-bg-subtle);
+  font-size: var(--text-sm);
   font-weight: var(--weight-medium);
   color: var(--color-text-muted);
   white-space: nowrap;
 }
 
 .table td {
-  border-bottom: 1px solid var(--color-line);
+  border-top: 1px solid var(--color-line);
 }
 
 .table .nowrap {
@@ -222,14 +234,37 @@ textarea {
   margin-left: var(--space-3);
 }
 
+/* ---------- 회색 묶음 (SNUTT 웹의 더보기 카드) ---------- */
+
+.card {
+  padding: var(--space-5);
+  border-radius: var(--radius-card);
+  background: var(--color-bg-subtle);
+}
+
+/* ---------- 펼치는 줄 목록 (ExpandRow) ---------- */
+
+.rows {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  list-style: none;
+}
+
+.rows > li + li {
+  border-top: 1px solid var(--color-line);
+}
+
 /* ---------- 창 (Dialog / ConfirmPopup 공용) ---------- */
 
 .dialog {
   width: min(var(--dialog-w, 480px), calc(100vw - 32px));
   max-height: calc(100vh - 48px);
-  padding: var(--space-5);
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius);
+  padding: var(--space-6);
+  border: 0;
+  border-radius: var(--radius-dialog);
   background: var(--color-bg);
   color: var(--color-text);
   box-shadow: var(--shadow-pop);
@@ -245,12 +280,12 @@ textarea {
 .dialog form {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-5);
 }
 
 .dialog h2 {
   font-size: var(--text-lg);
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-bold);
   line-height: var(--leading-tight);
 }
 

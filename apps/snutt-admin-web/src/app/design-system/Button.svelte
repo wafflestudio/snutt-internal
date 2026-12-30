@@ -24,7 +24,7 @@
 <style>
   .btn {
     height: var(--control-h);
-    padding: 0 14px;
+    padding: 0 var(--space-4);
     border: 1px solid transparent;
     border-radius: var(--radius);
     background: none;
@@ -32,6 +32,7 @@
     font-weight: var(--weight-medium);
     white-space: nowrap;
     cursor: pointer;
+    transition: background-color 0.15s;
   }
 
   .primary {
@@ -44,11 +45,11 @@
   }
 
   .third {
-    border-color: var(--color-line-strong);
+    background: var(--color-bg-hover);
   }
 
   .third:hover {
-    background: var(--color-bg-hover);
+    background: var(--color-line-strong);
   }
 
   .danger-solid {

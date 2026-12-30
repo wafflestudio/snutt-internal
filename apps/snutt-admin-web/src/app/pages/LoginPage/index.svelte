@@ -32,7 +32,7 @@
 </script>
 
 <div class="login">
-  <form on:submit|preventDefault={onSubmit}>
+  <form class="card" on:submit|preventDefault={onSubmit}>
     <h1>
       <img src={logo} alt="" width="28" height="28" />
       SNUTT Admin <span class="muted">{APP_ENV}</span>
@@ -70,7 +70,10 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
-    width: min(300px, 100%);
+    width: min(360px, 100%);
+    padding: var(--space-8);
+    border-radius: var(--radius-dialog);
+    --color-bg-input: var(--color-bg);
   }
 
   h1 {

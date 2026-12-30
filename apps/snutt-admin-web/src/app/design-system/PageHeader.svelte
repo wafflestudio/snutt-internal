@@ -14,7 +14,7 @@
 
 <style>
   header {
-    margin-bottom: var(--space-5);
+    margin-bottom: var(--space-6);
   }
 
   .row {
@@ -28,13 +28,15 @@
   h1 {
     min-width: 0;
     font-size: var(--text-xl);
-    font-weight: var(--weight-semibold);
+    font-weight: var(--weight-bold);
+    letter-spacing: -0.01em;
     line-height: var(--leading-tight);
     overflow-wrap: anywhere;
   }
 
   p {
-    font-size: var(--text-sm);
+    margin-top: var(--space-1);
+    font-size: var(--text-md);
     color: var(--color-text-muted);
   }
 </style>

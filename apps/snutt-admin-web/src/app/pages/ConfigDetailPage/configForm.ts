@@ -1,3 +1,5 @@
+import type { AdminConfig } from '../../../entities/Config';
+
 const VERSION = /^\d+\.\d+\.\d+$/;
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
@@ -36,3 +38,7 @@ export const versionRangeError = (min: string, max: string) => {
   const i = a.findIndex((n, idx) => n !== b[idx]);
   return i !== -1 && a[i] > b[i] ? '최대 버전이 최소 버전보다 낮습니다.' : undefined;
 };
+
+/** "3.5.0 ~", "~ 4.0.0", "3.5.0 ~ 4.0.0". 제한이 없으면 "모든 버전". */
+export const versionRange = ({ minVersion, maxVersion }: Pick<AdminConfig, 'minVersion' | 'maxVersion'>) =>
+  minVersion || maxVersion ? `${minVersion ?? ''} ~ ${maxVersion ?? ''}`.trim() : '모든 버전';

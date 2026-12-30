@@ -147,7 +147,7 @@
         <Button type="button" variant="ghost" on:click={() => $dailyClassTypesQuery.refetch()}>다시 시도</Button>
       </p>
     {:else if $dailyClassTypesQuery.data && $dailyClassTypesQuery.data.length === 0}
-      <p class="muted">활성 수업 유형이 없습니다. Daily Class Type에서 먼저 추가하세요.</p>
+      <p class="muted">활성 수업 유형이 없습니다. 수업 유형 메뉴에서 먼저 추가하세요.</p>
     {:else if $dailyClassTypesQuery.data}
       <div class="checks">
         {#each $dailyClassTypesQuery.data as dailyClassType (dailyClassType.id)}

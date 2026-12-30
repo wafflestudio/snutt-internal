@@ -11,7 +11,7 @@
   import Notice from '../../design-system/Notice.svelte';
   import Textarea from '../../design-system/Textarea.svelte';
   import { errorMessage } from '../../errorMessage';
-  import { isSameJson, parseValue, versionError, versionRangeError } from './configForm';
+  import { isSameJson, parseValue, versionError, versionRange, versionRangeError } from './configForm';
 
   export let token: Token;
   export let configName: string;
@@ -48,9 +48,6 @@
   $: versionChanged = update.minVersion !== config.minVersion || update.maxVersion !== config.maxVersion;
   $: isValid = !valueError && !minError && !maxError;
   $: isDirty = !isValid || valueChanged || versionChanged;
-
-  const range = (c: Pick<AdminConfig, 'minVersion' | 'maxVersion'>) =>
-    `${c.minVersion ?? '처음'} ~ ${c.maxVersion ?? '끝'}`;
 
   const onClickReview = () => {
     submitError = '';
@@ -139,10 +136,10 @@
     <dt>버전</dt>
     <dd class="tnum">
       {#if versionChanged}
-        <div><span class="muted">변경 전</span> {range(config)}</div>
-        <div><span class="muted">변경 후</span> {range(update)}</div>
+        <div><span class="muted">변경 전</span> {versionRange(config)}</div>
+        <div><span class="muted">변경 후</span> {versionRange(update)}</div>
       {:else}
-        {range(config)}
+        {versionRange(config)}
       {/if}
     </dd>
     <dt>값</dt>

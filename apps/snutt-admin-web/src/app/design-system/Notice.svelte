@@ -11,9 +11,9 @@
 
 <style>
   .notice {
-    padding: var(--space-2) var(--space-3);
-    border-radius: var(--radius);
-    font-size: var(--text-sm);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-card);
+    font-size: var(--text-md);
     overflow-wrap: anywhere;
   }
 
